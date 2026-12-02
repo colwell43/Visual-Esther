@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Esther</title>
+<meta name="description" content="Esther (World English Bible) with photographs and reflection questions.">
+<meta name="theme-color" content="#F7F8F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111517" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Esther">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a book you read online. One reading column (~66ch) beside a sticky chapter guide; photos run the full column; reflection panels sit in the flow where the book put them. */
+  --paper: #F7F8F6;
+  --surface: #FFFFFF;
+  --ink: #15191C;
+  --muted: #5A646A;
+  --line: #D9DFDD;
+  --teal: #0F6B70;
+  --teal-soft: #E3EFEE;
+  --panel: #EDF1EF;
+  --mark: #FBE38E;
+  --mark-ink: #15191C;
+  --hl-green: #D4F3C8;
+  --hl-blue: #CDE5FA;
+  --band: rgba(9, 15, 17, 0.58);
+  --display: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: clamp(2.5rem, 6vw, 3.75rem);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111517;
+    --surface: #171C1E;
+    --ink: #E5E9E7;
+    --muted: #9CA7AB;
+    --line: #2B3336;
+    --teal: #63BFC2;
+    --teal-soft: #17292B;
+    --panel: #1A2123;
+    --mark: #6B5A1F;
+    --mark-ink: #FFF6D6;
+    --hl-green: rgba(118, 196, 104, 0.34);
+    --hl-blue: rgba(104, 160, 232, 0.38);
+    --band: rgba(5, 8, 9, 0.62);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111517;
+  --surface: #171C1E;
+  --ink: #E5E9E7;
+  --muted: #9CA7AB;
+  --line: #2B3336;
+  --teal: #63BFC2;
+  --teal-soft: #17292B;
+  --panel: #1A2123;
+  --mark: #6B5A1F;
+  --mark-ink: #FFF6D6;
+  --hl-green: rgba(118, 196, 104, 0.34);
+  --hl-blue: rgba(104, 160, 232, 0.38);
+  --band: rgba(5, 8, 9, 0.62);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--step-1);
+  line-height: 1.65;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--teal); text-underline-offset: 0.18em; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 10px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand {
+  font-weight: 700; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none; white-space: nowrap; margin-right: auto;
+}
+.brand span { color: var(--teal); }
+.navbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid transparent; border-radius: 6px;
+  padding: 6px 10px; font-size: var(--step--1); font-weight: 500; color: var(--ink);
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.navbtn:hover { background: var(--teal-soft); }
+.navbtn[aria-current="page"] { border-color: var(--line); background: var(--surface); }
+.count {
+  font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 600;
+  background: var(--teal); color: var(--paper); border-radius: 999px; padding: 1px 7px; min-width: 1.6em; text-align: center;
+}
+.chapmenu { position: relative; }
+.chapmenu > summary { list-style: none; }
+.chapmenu > summary::-webkit-details-marker { display: none; }
+.chapmenu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  padding: 14px; width: 300px;
+}
+.chapmenu-panel p { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.chapgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.chapgrid a {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px;
+  text-decoration: none; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line); font-size: 0.95rem;
+}
+.chapgrid a:hover { border-color: var(--teal); color: var(--teal); }
+.chapgrid a.done { background: var(--teal-soft); }
+.chapgrid a[aria-current="page"] { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+
+.searchbar { border-top: 1px solid var(--line); }
+.searchbar[hidden] { display: none; }
+.searchbar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px 16px; }
+.searchbar input {
+  width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); font-family: var(--display); font-size: 1rem;
+}
+.results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 55vh; overflow-y: auto; }
+.results li + li { border-top: 1px solid var(--line); }
+.results button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px 4px; cursor: pointer;
+  font-family: var(--body); font-size: 1rem; line-height: 1.45;
+}
+.results button:hover { background: var(--teal-soft); }
+.results .ref { font-family: var(--display); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); display: block; }
+.results b { background: var(--mark); color: var(--mark-ink); font-weight: inherit; }
+.results-note { font-family: var(--display); font-size: var(--step--1); color: var(--muted); margin: 10px 0 0; }
+
+/* ---------- shared layout ---------- */
+main { min-height: 70vh; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-family: var(--display); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--teal); margin: 0 0 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--display); font-weight: 600; font-size: 0.95rem;
+  padding: 11px 18px; border-radius: 6px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--teal); background: var(--teal); color: var(--paper);
+}
+.btn.ghost { background: transparent; color: var(--teal); }
+.btn:hover { filter: brightness(1.08); }
+
+/* ---------- home ---------- */
+.cover {
+  display: grid; grid-template-columns: minmax(200px, 330px) 1fr; gap: clamp(28px, 5vw, 64px);
+  align-items: center; padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 5vw, 56px);
+}
+.cover-img { border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,0.18); }
+.cover h1 { font-size: var(--step-4); letter-spacing: -0.02em; font-weight: 700; }
+.cover .lede { font-size: var(--step-1); color: var(--muted); max-width: 34em; margin: 14px 0 22px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 26px; padding: 0; list-style: none; font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.stats strong { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.05rem; margin-right: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.progress-line { font-family: var(--display); font-size: var(--step--1); color: var(--muted); margin: 16px 0 0; }
+
+.welcome {
+  display: grid; grid-template-columns: 1fr minmax(240px, 380px); gap: clamp(28px, 5vw, 64px);
+  padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line);
+}
+.welcome h2 { font-size: var(--step-3); margin-bottom: 14px; }
+.welcome p { margin: 0 0 1em; max-width: 36em; }
+.strips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-self: start; }
+.strips img { width: 100%; aspect-ratio: 143 / 374; object-fit: cover; border-radius: 3px; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.section-head h2 { font-size: var(--step-3); }
+.section-head p { margin: 0; font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.chapters { padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.card {
+  display: flex; flex-direction: column; text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.card-img { position: relative; aspect-ratio: 16 / 10; background: #222; overflow: hidden; }
+.card-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-num {
+  position: absolute; left: 0; bottom: 0; padding: 6px 12px 4px; background: var(--band); color: #fff;
+  font-family: var(--display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.3em;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.card-num b { font-family: var(--body); font-weight: 400; font-size: 1.9rem; letter-spacing: 0; line-height: 1; }
+.card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card-body ul { list-style: none; margin: 0; padding: 0; font-family: var(--display); font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.card-body li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-body li:first-child { color: var(--ink); font-weight: 600; white-space: normal; }
+.card-meta { margin-top: auto; display: flex; gap: 8px; align-items: center; font-family: var(--display); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill { border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); }
+.pill.on { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+
+.feature { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0 0 clamp(32px, 5vw, 56px); }
+.feature a.tile {
+  display: block; padding: 22px 24px; border-radius: 8px; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--panel);
+}
+.feature a.tile:hover { border-color: var(--teal); }
+.feature h3 { font-size: var(--step-2); margin-bottom: 6px; }
+.feature p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+.about { padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: clamp(28px, 5vw, 64px); }
+.about h2 { font-size: var(--step-2); margin-bottom: 4px; }
+.about h3 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 16px; }
+.about p { margin: 0 0 0.8em; font-size: 1.05rem; max-width: 40em; }
+.about-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-self: start; }
+.about-imgs img { width: 100%; aspect-ratio: 143 / 486; object-fit: cover; border-radius: 3px; }
+
+/* ---------- chapter ---------- */
+.hero { position: relative; margin: 24px 0 0; border-radius: 6px; overflow: hidden; background: #1d2326; }
+.hero img { width: 100%; max-height: min(64vh, 600px); object-fit: cover; }
+.band {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--band); color: #fff;
+  padding: 14px clamp(18px, 3vw, 32px) 12px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+}
+.band-title { display: flex; flex-direction: column; }
+.band .lk { font-family: var(--display); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.42em; }
+.band .num { font-family: var(--body); font-size: clamp(4rem, 11vw, 7rem); line-height: 0.82; font-weight: 400; }
+.band .meta { font-family: var(--display); font-size: 0.8rem; text-align: right; opacity: 0.92; line-height: 1.5; }
+
+.chapter-grid {
+  display: grid; grid-template-columns: 230px minmax(0, 700px); gap: clamp(28px, 5vw, 72px);
+  justify-content: center; padding: 36px 0 24px;
+}
+.guide { position: sticky; top: 76px; align-self: start; font-family: var(--display); font-size: 0.9rem; max-height: calc(100vh - 96px); overflow-y: auto; }
+.guide h2 { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.guide ol { list-style: none; margin: 0 0 22px; padding: 0; border-left: 2px solid var(--line); }
+.guide li button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+  padding: 5px 0 5px 12px; margin-left: -2px; border-left: 2px solid transparent; line-height: 1.35; color: var(--muted);
+}
+.guide li button:hover { color: var(--ink); }
+.guide li button.active { color: var(--ink); border-left-color: var(--teal); font-weight: 600; }
+.toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0 0 12px; color: var(--ink); }
+.toggle input { width: 18px; height: 18px; accent-color: var(--teal); }
+.guide .tally { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+.guide-mobile { display: none; }
+
+.reader h2 {
+  font-size: 1.3rem; font-weight: 700; margin: 2.2em 0 0.7em; scroll-margin-top: 90px;
+}
+.reader > :first-child { margin-top: 0; }
+.reader p { margin: 0 0 1em; max-width: 66ch; }
+.reader p, .reader .poem { scroll-margin-top: 90px; }
+sup.v {
+  font-family: var(--display); font-weight: 700; font-size: 0.6em; color: var(--teal);
+  line-height: 0; vertical-align: 0.6em; margin-right: 0.12em; font-variant-numeric: tabular-nums;
+}
+.poem { margin: 0 0 1.1em; padding-left: 1.6em; border-left: 2px solid var(--teal-soft); }
+.poem .l { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.photo { margin: 1.6em 0; }
+.photo img { width: 100%; border-radius: 4px; }
+.photo.portrait img { max-height: 760px; width: auto; max-width: 100%; margin: 0 auto; }
+
+.q {
+  background: var(--panel); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0;
+  padding: 18px 20px 16px; margin: 1.4em 0; font-family: var(--display); scroll-margin-top: 90px;
+}
+.q + .q { margin-top: -0.6em; }
+.q-num { font-family: var(--display); font-size: 0.78rem; font-weight: 700; color: var(--teal); letter-spacing: 0.06em; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.q-text { font-size: 1rem; line-height: 1.5; margin: 0 0 12px; }
+.q-text b { color: var(--teal); font-family: var(--display); font-weight: 700; }
+.q textarea {
+  display: block; width: 100%; min-height: 96px; resize: vertical;
+  padding: 12px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface);
+  font-family: var(--body); font-size: 1.05rem; line-height: 1.55;
+}
+.q textarea:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px var(--teal-soft); }
+.q-status { min-height: 1.2em; margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 28px 0 56px; border-top: 1px solid var(--line); margin-top: 24px; }
+.pager a {
+  display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink);
+  font-family: var(--display); background: var(--surface);
+}
+.pager a:hover { border-color: var(--teal); }
+.pager small { display: block; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.pager strong { font-size: 1.05rem; }
+.pager .next { text-align: right; grid-column: 2; }
+
+/* ---------- responses / discussion pages ---------- */
+.page { max-width: 820px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) 20px 64px; }
+.page h1 { font-size: var(--step-3); margin-bottom: 10px; }
+.page .lede { color: var(--muted); margin: 0 0 24px; font-size: 1.05rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 28px; }
+.toolbar .note { font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.group { margin: 0 0 34px; }
+.group h2 { font-size: 1.15rem; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.group h2 a { font-size: 0.85rem; font-weight: 500; }
+.answer { margin: 0 0 20px; }
+.answer .q-num { margin-bottom: 2px; }
+.answer .q-text { margin-bottom: 8px; color: var(--muted); font-family: var(--display); font-size: 0.95rem; }
+.answer .text { white-space: pre-wrap; margin: 0; padding-left: 14px; border-left: 3px solid var(--teal); }
+.answer button.link { background: none; border: 0; padding: 0; color: var(--teal); cursor: pointer; font-family: var(--display); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.18em; margin-top: 6px; }
+.empty { font-family: var(--display); color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: 8px; }
+.copybox { margin: 0 0 24px; }
+.copybox[hidden] { display: none; }
+.copybox textarea { width: 100%; min-height: 220px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-family: var(--display); font-size: 0.9rem; }
+
+.types { list-style: none; counter-reset: t; padding: 0; margin: 0; display: grid; gap: 16px; }
+.types > li { counter-increment: t; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px 16px 64px; position: relative; }
+.types > li::before {
+  content: counter(t); position: absolute; left: 18px; top: 16px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--teal); color: var(--paper);
+  font-family: var(--display); font-weight: 700; font-size: 0.95rem;
+}
+.types h2 { font-size: 1.1rem; margin: 4px 0 8px; }
+.types h2 span { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+.types ol { margin: 0; padding-left: 1.3em; list-style: lower-alpha; font-size: 1.02rem; }
+.types ol li { margin: 0 0 6px; }
+
+/* ---------- opening prayer ---------- */
+.prayer { margin: 0 0 2em; padding: 16px 22px 16px 20px; max-width: 66ch; background: rgba(200, 150, 62, 0.11);
+  border-left: 4px solid #C8963E; border-radius: 0 8px 8px 0; }
+.reader .prayer p { margin: 0; max-width: none; }
+.reader .prayer .prayer-label { font-family: var(--display); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #9A6B1E; margin: 0 0 6px; }
+.reader .prayer .prayer-text { font-style: italic; font-size: 1.06rem; line-height: 1.6; }
+:root[data-theme="dark"] .reader .prayer .prayer-label { color: #E2B866; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .reader .prayer .prayer-label { color: #E2B866; } }
+@media print { .prayer { background: none; } }
+
+/* ---------- master questions and summary ---------- */
+.mq-box { margin: 1.4em 0 1.6em; padding: 18px 20px 6px; border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 0 0 8px 8px; background: var(--panel); max-width: 40em; }
+.mq-box h3 { font-family: var(--display); font-size: 1.05rem; margin: 0 0 8px; color: var(--teal); letter-spacing: 0.02em; }
+.welcome .mq-box p, .mq-box p { margin: 0 0 12px; font-size: 0.97rem; font-family: var(--display); max-width: none; line-height: 1.5; }
+.mq-list { margin: 0 0 12px; padding: 0; list-style: none; }
+.mq-list li { margin: 0 0 10px; font-family: var(--display); font-size: 0.97rem; line-height: 1.5; }
+.mq-list b, .mq-q .q-text b, .sm-q b { color: var(--teal); font-weight: 700; letter-spacing: 0.04em; }
+.mq { margin: 2.4em 0 0.4em; padding-top: 1.2em; border-top: 2px solid var(--teal); }
+.mq-lead { font-family: var(--display); color: var(--muted); margin: 0 0 0.6em; }
+.mq-q textarea { min-height: 120px; }
+.summary-card { border-color: var(--teal); background: var(--panel); }
+.summary-card .card-num, .deeper-card .card-num { padding: 9px 12px 7px; font-size: 0.72rem; letter-spacing: 0.24em; }
+.chapmenu-panel .end-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.chapmenu-panel .end-links .deeper-link { margin-top: 0; }
+.page.summary { max-width: 860px; }
+.sm-part { margin: 0 0 40px; scroll-margin-top: 80px; }
+.sm-part h2 { font-size: var(--step-2); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.sm-q { font-family: var(--display); font-size: 1.02rem; line-height: 1.55; margin: 0 0 14px; padding: 12px 16px; background: var(--panel); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0; }
+.sm-part > p { font-size: 1.05rem; margin: 0 0 14px; }
+.sm-part p.sm-close { margin: 16px 0 0; font-style: italic; }
+.sm-respond { scroll-margin-top: 80px; }
+.sm-respond h2 { font-size: var(--step-2); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+.card-art { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 18px 20px 46px;
+  background: linear-gradient(135deg, #0F6B6F 0%, #2F4858 100%); color: #fff; }
+.card-art span { font-family: var(--display); font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.92; }
+.card-art span.big { font-family: var(--body); font-size: 1.7rem; letter-spacing: 0; text-transform: none; opacity: 1; }
+.text-hero { margin: 0 0 22px; border-radius: 8px; padding: 34px 28px; background: linear-gradient(135deg, #0F6B6F 0%, #2F4858 100%); color: #fff; }
+.text-hero span { display: inline-block; font-family: var(--display); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 2px 14px 2px 0; opacity: 0.95; }
+
+/* ---------- going deeper ---------- */
+.deeper-card { border-color: var(--teal); background: var(--panel); }
+.chapmenu-panel .deeper-link { display: block; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; text-align: center; text-decoration: none; color: var(--teal); font-weight: 600; font-size: 0.9rem; }
+.chapmenu-panel .deeper-link:hover, .chapmenu-panel .deeper-link[aria-current="page"] { border-color: var(--teal); background: var(--teal-soft); }
+.page.deeper { max-width: 900px; }
+.deeper-hero { margin: 0 0 22px; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 7; background: #222; }
+.deeper-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.deeper-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+.deeper-toc button { font-family: var(--display); font-size: 0.85rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.deeper-toc button:hover { border-color: var(--teal); color: var(--teal); }
+.dg { margin: 0 0 42px; scroll-margin-top: 80px; }
+.dg h2 { font-size: var(--step-2); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.dg h3 { font-size: 1.05rem; margin: 24px 0 10px; }
+.dg > p { margin: 0 0 14px; font-size: 1.05rem; }
+.dg-facts { margin: 0; }
+.dg-facts div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dg-facts dt { font-family: var(--display); font-weight: 700; font-size: 0.9rem; color: var(--teal); }
+.dg-facts dd { margin: 0; font-size: 1.02rem; }
+.dg-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.dg-list li { padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0; font-size: 1.02rem; }
+.dg-list strong { display: block; font-family: var(--display); font-size: 0.92rem; margin-bottom: 3px; }
+.dg-bar { display: flex; height: 36px; border-radius: 6px; overflow: hidden; margin: 4px 0 4px; }
+.dg-bar a { display: block; min-width: 5px; }
+.dg-bar a:hover { filter: brightness(1.15); }
+.dg-scale { position: relative; height: 16px; font-family: var(--display); font-size: 0.72rem; color: var(--muted); margin: 0 0 18px; }
+.dg-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.dg-scale span:first-child { transform: none; }
+.dg-scale span:last-child { transform: translateX(-100%); }
+.dg-table { width: 100%; border-collapse: collapse; font-size: 0.96rem; margin: 0 0 8px; }
+.dg-table th { text-align: left; font-family: var(--display); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
+.dg-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dg-table td.sec { font-family: var(--display); font-weight: 600; font-size: 0.92rem; }
+.dg-table td.chs { font-family: var(--display); font-size: 0.92rem; white-space: nowrap; }
+.dg-table .kv { display: block; color: var(--muted); font-style: italic; margin-top: 2px; }
+.dg-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.dg-rounds { width: 100%; border-collapse: collapse; font-family: var(--display); font-size: 0.88rem; text-align: center; margin: 0 0 8px; }
+.dg-rounds th, .dg-rounds td { border: 1px solid var(--line); padding: 7px 4px; }
+.dg-rounds th { background: var(--panel); font-size: 0.78rem; }
+.dg-rounds th:first-child, .dg-rounds td:first-child { text-align: left; padding-left: 10px; }
+.dg-rounds .job { color: var(--teal); font-weight: 600; }
+.dg-note { font-family: var(--display); font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
+.dg-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 0 0 8px; }
+.dg-themes div { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.dg-themes h4 { margin: 0 0 6px; font-family: var(--display); font-size: 0.98rem; color: var(--teal); }
+.dg-themes p { margin: 0; font-size: 0.98rem; }
+.dg-journey { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; }
+.dg-journey li { padding: 7px 12px; border-radius: 999px; background: var(--teal-soft); border: 1px solid var(--line); font-family: var(--display); font-size: 0.86rem; }
+.dg-journey li span { color: var(--muted); margin-left: 6px; font-size: 0.78rem; }
+.dg-journey li.arr { background: none; border: 0; padding: 0 2px; color: var(--muted); }
+.dg-res { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.dg-res li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.dg-res a { font-family: var(--display); font-weight: 600; font-size: 1.02rem; }
+.dg-res p { margin: 4px 0 2px; font-size: 0.98rem; }
+.dg-res small { font-family: var(--display); color: var(--muted); font-size: 0.78rem; word-break: break-all; }
+@media (max-width: 640px) {
+  .dg-facts div { grid-template-columns: 1fr; gap: 2px; }
+  .dg-table thead { display: none; }
+  .dg-table, .dg-table tbody, .dg-table tr, .dg-table td { display: block; width: 100%; }
+  .dg-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .dg-table td { border: 0; padding: 2px 0; }
+  .dg-table td.chs::before { content: attr(data-l) " "; color: var(--muted); }
+  .dg-table td.chs { font-size: 0.86rem; }
+  .dg-rounds { font-size: 0.76rem; }
+  .dg-rounds th, .dg-rounds td { padding: 6px 2px; }
+  .deeper-hero { aspect-ratio: 16 / 9; }
+}
+
+footer.site { border-top: 1px solid var(--line); font-family: var(--display); font-size: 0.8rem; color: var(--muted); }
+footer.site .wrap { padding-top: 24px; padding-bottom: 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 960px) {
+  .chapter-grid { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .guide { display: none; }
+  .guide-mobile { display: block; margin: 0 0 22px; font-family: var(--display); font-size: 0.95rem; }
+  .guide-mobile summary { cursor: pointer; font-weight: 600; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+  .guide-mobile ol { margin: 10px 0 0; padding-left: 1.3em; }
+  .guide-mobile li { margin: 4px 0; }
+  .guide-mobile li button { background: none; border: 0; padding: 2px 0; color: var(--teal); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; }
+  .welcome, .about { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  body { font-size: 1.0625rem; }
+  .cover { grid-template-columns: 1fr; }
+  .cover-img { max-width: 220px; }
+  .feature { grid-template-columns: 1fr; }
+  .navlabel { display: none; }
+  .topbar-inner { gap: 4px; padding: 8px 12px; }
+  .brand { font-size: 0.72rem; letter-spacing: 0.08em; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .band .meta { display: none; }
+  .hero { margin-top: 12px; border-radius: 4px; }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: 1; }
+  .chapmenu-panel { position: fixed; left: 12px; right: 12px; top: 56px; width: auto; max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
+  .types > li { padding-left: 20px; padding-top: 58px; }
+}
+/* ---------- app ---------- */
+.backbtn { display: none; }
+/* ---------- link back to the Visual Bible library ---------- */
+.libbtn { color: var(--muted); padding-left: 8px; padding-right: 12px; margin-left: -8px; border-radius: 6px 0 0 6px; position: relative; }
+.libbtn::after { content: ""; position: absolute; right: 0; top: 7px; bottom: 7px; border-right: 1px solid var(--line); }
+.libbtn:hover, .libbtn:focus-visible { color: var(--teal); }
+.chapmenu-panel .lib-link { margin-top: 8px; color: var(--muted); font-weight: 500; }
+.chapmenu-panel .lib-link:hover { color: var(--teal); }
+@media (max-width: 680px) { .libbtn { margin-left: -4px; padding: 6px 9px 6px 6px; } }
+@media (max-width: 360px) { .topbar-inner .navbtn { padding-left: 6px; padding-right: 6px; } .topbar-inner .libbtn { padding-right: 8px; } }
+@media (max-width: 680px) { .standalone .topbar-inner .navbtn { padding-left: 7px; padding-right: 7px; } .standalone .topbar-inner .libbtn { padding-right: 8px; } }
+@media (max-width: 360px) { .standalone .topbar-inner .navbtn { padding-left: 4px; padding-right: 4px; } .standalone .brand { letter-spacing: 0.03em; } }
+/* brand-fit: tighten a long title only when it would be cut off */
+.brand.fit1 { letter-spacing: 0.02em; }
+.brand.fit2 { letter-spacing: 0; font-size: 0.66rem; }
+.topbar-inner.tight { gap: 2px; }
+.topbar-inner.tight .navbtn { padding-left: 3px; padding-right: 3px; }
+.brand.fit3 { font-size: 0.58rem; }
+.standalone .backbtn:not([hidden]) { display: inline-flex; padding: 6px 8px; margin-left: -6px; }
+.install-card {
+  display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
+  margin: 20px 0 0; padding: 16px 18px; border-radius: 8px; background: var(--teal-soft); border: 1px solid var(--teal);
+  font-family: var(--display); font-size: 0.95rem; line-height: 1.45;
+}
+.install-card strong { display: block; margin-bottom: 4px; }
+.install-card p { margin: 0; }
+.install-card svg { vertical-align: -3px; }
+.install-card button { flex: none; background: none; border: 0; color: var(--teal); font-weight: 600; cursor: pointer; padding: 4px 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
+.steps li { counter-increment: s; position: relative; padding: 14px 18px 14px 58px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--display); font-size: 1rem; line-height: 1.45; }
+.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: var(--paper); font-weight: 700; font-size: 0.9rem; }
+.steps svg { vertical-align: -3px; }
+.page h2.sub { font-size: 1.15rem; margin: 30px 0 12px; }
+.page ul.notes { font-family: var(--display); font-size: 0.98rem; line-height: 1.5; padding-left: 1.2em; margin: 0 0 1em; }
+.page ul.notes li { margin: 0 0 8px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50;
+  display: flex; gap: 14px; align-items: center; max-width: calc(100% - 32px);
+  background: var(--ink); color: var(--paper); border-radius: 8px; padding: 12px 16px; font-family: var(--display); font-size: 0.92rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.toast[hidden] { display: none; }
+.toast button { background: none; border: 0; color: var(--paper); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap; flex: none; }
+footer.site a { color: inherit; }
+
+/* ---------- highlights ---------- */
+mark.hl { color: inherit; background: transparent; border-radius: 2px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark.hl[data-c="green"] { background: var(--hl-green); }
+mark.hl[data-c="blue"] { background: var(--hl-blue); }
+.hlbar {
+  position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 5px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.2); font-family: var(--display); font-size: 0.85rem;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.hlbar[hidden] { display: none; }
+.hlbar button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 12px;
+  border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+.hlbar button:hover, .hlbar button:focus-visible { background: var(--panel); }
+.hlbar .sep { width: 1px; align-self: stretch; margin: 6px 3px; background: var(--line); }
+.sw { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); vertical-align: -3px; }
+.sw.green { background: var(--hl-green); }
+.sw.blue { background: var(--hl-blue); }
+.hlbar button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal); }
+.hl-tools { color: var(--muted); }
+.hl-tools p { margin: 0 0 8px; line-height: 1.4; }
+.hl-tools .hl-count { color: var(--ink); font-variant-numeric: tabular-nums; }
+.linkbtn {
+  background: none; border: 0; padding: 2px 0; margin-right: 14px; color: var(--teal); cursor: pointer;
+  font-family: var(--display); font-size: inherit; text-decoration: underline; text-underline-offset: 0.18em;
+}
+.guide-mobile .hl-tools { margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-mobile .hl-tools h3 { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+/* ---------- study links (below Highlights) ---------- */
+.study-links { margin: 22px 0 0; }
+.study-links ul { list-style: none; margin: 0; padding: 0; }
+.study-links li { margin: 0 0 8px; }
+.study-links a { display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--teal); font-weight: 600; line-height: 1.3; }
+.study-links a:hover, .study-links a:focus-visible { border-color: var(--teal); background: var(--teal-soft); }
+.study-links small { display: block; margin-top: 2px; font-weight: 400; font-size: 0.78rem; color: var(--muted); }
+.guide-mobile .study-links { margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-mobile .study-links h3 { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+.hl-review { margin: 40px 0 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.hl-review .toolbar { margin-bottom: 18px; }
+.hl-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.hl-list li { display: grid; grid-template-columns: 18px 1fr; gap: 4px 12px; margin: 0 0 16px; }
+.hl-list .sw { margin-top: 5px; }
+.hl-list .hl-text { margin: 0; }
+.hl-list .hl-acts { grid-column: 2; font-size: 0.85rem; }
+.about .ai-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.about .ai-note h3 { color: var(--ink); margin-bottom: 10px; }
+.about .verse-quote { font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="navbtn backbtn" type="button" id="back-btn" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <a class="navbtn libbtn" href="https://ralphennis.com/visual-bible" id="nav-library" aria-label="Visual Bible: all books" title="All Visual Bible books"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h3v11H2zM6 2.5h3v11H6z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><path d="M10.2 3.6l2.7-.7 2.3 10.2-2.7.7z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">Visual Bible</span></a>
+    <a class="brand" href="#home">Visual <span>Esther</span></a>
+    <details class="chapmenu" id="chapmenu">
+      <summary class="navbtn" id="chapmenu-btn" aria-label="Choose a chapter">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <span class="navlabel">Chapters</span>
+      </summary>
+      <div class="chapmenu-panel">
+        <p>Esther</p>
+        <div class="chapgrid" id="chapgrid"></div>
+        <div class="end-links"><a class="deeper-link" href="#summary" id="nav-summary">Summary</a><a class="deeper-link" href="#deeper" id="nav-deeper">Going Deeper</a></div><a class="deeper-link lib-link" href="https://ralphennis.com/visual-bible">← All Visual Bible books</a>
+      </div>
+    </details>
+    <a class="navbtn" href="#discussion" id="nav-discussion"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">Group guide</span></a>
+    <a class="navbtn" href="#responses" id="nav-responses"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V3.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v10l-5-3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">My responses</span> <span class="count" id="resp-count">0</span></a>
+    <button class="navbtn" type="button" id="search-btn" aria-expanded="false" aria-controls="searchbar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="navlabel">Search</span></button>
+  </div>
+  <div class="searchbar" id="searchbar" hidden>
+    <div class="searchbar-inner">
+      <label class="sr-only" for="search-input">Search Esther and the reflection questions</label>
+      <input id="search-input" type="search" placeholder="Search the text and questions, e.g. “queen”, “Mordecai”, “fasting”" autocomplete="off">
+      <ul class="results" id="results"></ul>
+      <p class="results-note" id="results-note"></p>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Visual Esther · Photographs from <a href="https://pixabay.com">Pixabay</a> · <a href="#credits">Photo credits</a></span>
+    <span>Scripture: World English Bible (WEB), public domain.</span>
+    <a href="https://ralphennis.com/visual-bible">Visual Bible Project: all books</a>
+    <a href="#install">Install Visual Esther on your phone</a>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-btn"></button></div>
+
+<script type="application/json" id="book-data">{"cover":{"src":"img/cover.jpg","w":1100,"h":733,"alt":"A grand palace reflected in still water at sunset"},"coverAlt":"A grand palace reflected in still water at sunset","welcome":["Esther is the story of a young Jewish orphan who became queen of Persia. When proud Haman plotted to destroy all the Jews in the empire, her cousin Mordecai asked her, “Who knows if you haven’t come to the kingdom for such a time as this?” (4:14). Esther fasted, then went to the king, saying, “if I perish, I perish” (4:16). God is never named in the book, yet his hand is everywhere: a king who couldn’t sleep, a gallows that fell on its builder, and a day of death that became a day of rescue. The month was “turned to them from sorrow to gladness, and from mourning into a good day” (9:22).","Visual Esther sets the full text of Esther, in the World English Bible, beside photographs and questions for reflection. The photographs are not pictures of Bible scenes. They are images from everyday life, chosen to help you connect your own life with the message of Esther.","As you read, take time with each image. Notice what you see and what you feel. The questions are marked HEAD, HEART and ACTION. Head questions help you understand what the passage says. Heart questions invite you to notice your feelings and attitudes before God. Action questions ask what you will do in response. Use them on your own, with a friend or in a group. The goal is to link LIFE and SCRIPTURE through IMAGES.","You can write your responses right on the page, in the boxes beneath each question, and highlight words in the text that speak to you.","At the end of the book, after Esther 10, you will find two more sections. The Summary reviews the Master Questions for the whole book of Esther, with boxes for your responses. Going Deeper is a short study guide with an overview of the author and the book, historical and cultural insights, a chart of the whole book, its major themes and emotions, and free online resources such as Blue Letter Bible, commentaries and videos."],"strips":[{"src":"img/welcome-1.jpg","w":853,"h":1280,"alt":"A royal coat of arms on an iron gate"},{"src":"img/welcome-2.jpg","w":1100,"h":621,"alt":"An open Bible and reading glasses by candlelight"},{"src":"img/welcome-3.jpg","w":1100,"h":733,"alt":"A palace courtyard with lit arches at dusk"}],"chapters":[{"num":1,"hero":{"src":"img/est01-hero.jpg","w":1100,"h":734,"alt":"A banquet table with wine glasses and dishes"},"blocks":[{"type":"h2","text":"The King’s Great Feast"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Now in the days of Ahasuerus (this is Ahasuerus who reigned from India even to Ethiopia, over one hundred twenty-seven provinces), <sup class=\"v\">2<\/sup> in those days, when the King Ahasuerus sat on the throne of his kingdom, which was in Susa the palace, <sup class=\"v\">3<\/sup> in the third year of his reign, he made a feast for all his princes and his servants; the power of Persia and Media, the nobles and princes of the provinces, being before him. <sup class=\"v\">4<\/sup> He displayed the riches of his glorious kingdom and the honor of his excellent majesty many days, even one hundred eighty days. <sup class=\"v\">5<\/sup> When these days were fulfilled, the king made a seven day feast for all the people who were present in Susa the palace, both great and small, in the court of the garden of the king’s palace. <sup class=\"v\">6<\/sup> There were hangings of white and blue material, fastened with cords of fine linen and purple to silver rings and marble pillars. The couches were of gold and silver, on a pavement of red, white, yellow, and black marble. <sup class=\"v\">7<\/sup> They gave them drinks in golden vessels of various kinds, including royal wine in abundance, according to the bounty of the king. <sup class=\"v\">8<\/sup> In accordance with the law, the drinking was not compulsory; for so the king had instructed all the officials of his house, that they should do according to every man’s pleasure."},{"type":"q","id":"1.1","field":"q1","text":"<b>Head:<\/b> Look at the image that opens this chapter. The king displayed “the riches of his glorious kingdom” for one hundred eighty days (v. 4). What does this show about King Ahasuerus?"},{"type":"q","id":"1.2","field":"q2","text":"<b>Heart:<\/b> How do you feel about people who show off their wealth and power?"},{"type":"h2","text":"Queen Vashti Refuses"},{"type":"img","src":"img/est01-v09.jpg","w":1087,"h":1280,"alt":"A closed wooden palace door"},{"type":"p","html":"<sup class=\"v\">9<\/sup> Also Vashti the queen made a feast for the women in the royal house which belonged to King Ahasuerus."},{"type":"p","html":"<sup class=\"v\">10<\/sup> On the seventh day, when the heart of the king was merry with wine, he commanded Mehuman, Biztha, Harbona, Bigtha, and Abagtha, Zethar, and Carcass, the seven eunuchs who served in the presence of Ahasuerus the king, <sup class=\"v\">11<\/sup> to bring Vashti the queen before the king with the royal crown, to show the people and the princes her beauty; for she was beautiful. <sup class=\"v\">12<\/sup> But the queen Vashti refused to come at the king’s commandment by the eunuchs. Therefore the king was very angry, and his anger burned in him."},{"type":"q","id":"1.3","field":"q3","text":"<b>Heart:<\/b> Consider the image for this section. “The queen Vashti refused to come at the king’s commandment” (v. 12). How do you feel about Vashti’s choice?"},{"type":"h2","text":"The Advice of the Wise Men"},{"type":"img","src":"img/est01-v13.jpg","w":1100,"h":734,"alt":"An old handwritten scroll on a black background"},{"type":"p","html":"<sup class=\"v\">13<\/sup> Then the king said to the wise men, who knew the times (for it was the king’s custom to consult those who knew law and judgment; <sup class=\"v\">14<\/sup> and the next to him were Carshena, Shethar, Admatha, Tarshish, Meres, Marsena, and Memucan, the seven princes of Persia and Media, who saw the king’s face, and sat first in the kingdom), <sup class=\"v\">15<\/sup> “What shall we do to the queen Vashti according to law, because she has not done the bidding of the King Ahasuerus by the eunuchs?”"},{"type":"p","html":"<sup class=\"v\">16<\/sup> Memucan answered before the king and the princes, “Vashti the queen has not done wrong to just the king, but also to all the princes, and to all the people who are in all the provinces of the King Ahasuerus. <sup class=\"v\">17<\/sup> For this deed of the queen will become known to all women, causing them to show contempt for their husbands, when it is reported, ‘King Ahasuerus commanded Vashti the queen to be brought in before him, but she didn’t come.’ <sup class=\"v\">18<\/sup> Today, the princesses of Persia and Media who have heard of the queen’s deed will tell all the king’s princes. This will cause much contempt and wrath."},{"type":"p","html":"<sup class=\"v\">19<\/sup> “If it pleases the king, let a royal commandment go from him, and let it be written among the laws of the Persians and the Medes, so that it cannot be altered, that Vashti may never again come before King Ahasuerus; and let the king give her royal estate to another who is better than she. <sup class=\"v\">20<\/sup> When the king’s decree which he shall make is published throughout all his kingdom (for it is great), all the wives will give their husbands honor, both great and small.”"},{"type":"p","html":"<sup class=\"v\">21<\/sup> This advice pleased the king and the princes, and the king did according to the word of Memucan: <sup class=\"v\">22<\/sup> for he sent letters into all the king’s provinces, into every province according to its writing, and to every people in their language, that every man should rule his own house, speaking in the language of his own people."},{"type":"q","id":"1.4","field":"q4","text":"<b>Head:<\/b> Look at the image for this section. The wise men said that if Vashti were removed, “all the wives will give their husbands honor” (v. 20). What does this show about the king’s court?"},{"type":"q","id":"1.5","field":"q5","text":"<b>Action:<\/b> The king acted in anger (v. 12) and made a law that could not be changed (v. 19). What decision should you wait on this week until you are calm?"},{"type":"q","id":"1.6","field":"q6","text":"<b>Action:<\/b> God is not named in this chapter, yet he is at work. Where could you look for God’s hidden hand in your life this week?"}],"prayer":"God, you rule over every king, even the proudest (1:1–4). Give me wisdom as I read, and help me trust you in a proud world."},{"num":2,"hero":{"src":"img/est02-hero.jpg","w":853,"h":1280,"alt":"A jeweled golden crown"},"blocks":[{"type":"h2","text":"Searching for a New Queen"},{"type":"p","html":"<sup class=\"v\">1<\/sup> After these things, when the wrath of King Ahasuerus was pacified, he remembered Vashti, and what she had done, and what was decreed against her. <sup class=\"v\">2<\/sup> Then the king’s servants who served him said, “Let beautiful young virgins be sought for the king. <sup class=\"v\">3<\/sup> Let the king appoint officers in all the provinces of his kingdom, that they may gather together all the beautiful young virgins to the citadel of Susa, to the women’s house, to the custody of Hegai the king’s eunuch, keeper of the women. Let cosmetics be given them; <sup class=\"v\">4<\/sup> and let the maiden who pleases the king be queen instead of Vashti.” The thing pleased the king, and he did so."},{"type":"q","id":"2.1","field":"q7","text":"<b>Head:<\/b> Look at the image that opens this chapter. After his anger cooled, the king “remembered Vashti, and what she had done” (v. 1). What happens when decisions are made in anger?"},{"type":"h2","text":"Mordecai and Esther"},{"type":"img","src":"img/est02-v05.jpg","w":1100,"h":733,"alt":"A smiling grandfather carrying a young girl on his shoulders"},{"type":"p","html":"<sup class=\"v\">5<\/sup> There was a certain Jew in the citadel of Susa, whose name was Mordecai, the son of Jair, the son of Shimei, the son of Kish, a Benjamite, <sup class=\"v\">6<\/sup> who had been carried away from Jerusalem with the captives who had been carried away with Jeconiah king of Judah, whom Nebuchadnezzar the king of Babylon had carried away. <sup class=\"v\">7<\/sup> He brought up Hadassah, that is, Esther, his uncle’s daughter; for she had neither father nor mother. The maiden was fair and beautiful; and when her father and mother were dead, Mordecai took her for his own daughter."},{"type":"p","html":"<sup class=\"v\">8<\/sup> So, when the king’s commandment and his decree was heard, and when many maidens were gathered together to the citadel of Susa, to the custody of Hegai, Esther was taken into the king’s house, to the custody of Hegai, keeper of the women. <sup class=\"v\">9<\/sup> The maiden pleased him, and she obtained kindness from him. He quickly gave her cosmetics and her portions of food, and the seven choice maidens who were to be given her out of the king’s house. He moved her and her maidens to the best place in the women’s house. <sup class=\"v\">10<\/sup> Esther had not made known her people nor her relatives, because Mordecai had instructed her that she should not make it known. <sup class=\"v\">11<\/sup> Mordecai walked every day in front of the court of the women’s house, to find out how Esther was doing, and what would become of her."},{"type":"q","id":"2.2","field":"q8","text":"<b>Heart:<\/b> Consider the image for this section. When Esther lost her parents, “Mordecai took her for his own daughter” (v. 7). How does it feel to be cared for by someone who chose you?"},{"type":"q","id":"2.3","field":"q9","text":"<b>Action:<\/b> “Mordecai walked every day in front of the court of the women’s house, to find out how Esther was doing” (v. 11). Who could you check on this week?"},{"type":"h2","text":"Esther Becomes Queen"},{"type":"p","html":"<sup class=\"v\">12<\/sup> Each young woman’s turn came to go in to King Ahasuerus after her purification for twelve months (for so were the days of their purification accomplished, six months with oil of myrrh, and six months with sweet fragrances and with preparations for beautifying women). <sup class=\"v\">13<\/sup> The young woman then came to the king like this: whatever she desired was given her to go with her out of the women’s house to the king’s house. <sup class=\"v\">14<\/sup> In the evening she went, and on the next day she returned into the second women’s house, to the custody of Shaashgaz, the king’s eunuch, who kept the concubines. She came in to the king no more, unless the king delighted in her, and she was called by name. <sup class=\"v\">15<\/sup> Now when the turn of Esther, the daughter of Abihail the uncle of Mordecai, who had taken her for his daughter, came to go in to the king, she required nothing but what Hegai the king’s eunuch, the keeper of the women, advised. Esther obtained favor in the sight of all those who looked at her."},{"type":"p","html":"<sup class=\"v\">16<\/sup> So Esther was taken to King Ahasuerus into his royal house in the tenth month, which is the month Tebeth, in the seventh year of his reign. <sup class=\"v\">17<\/sup> The king loved Esther more than all the women, and she obtained favor and kindness in his sight more than all the virgins; so that he set the royal crown on her head, and made her queen instead of Vashti."},{"type":"p","html":"<sup class=\"v\">18<\/sup> Then the king made a great feast for all his princes and his servants, even Esther’s feast; and he proclaimed a holiday in the provinces, and gave gifts according to the king’s bounty."},{"type":"q","id":"2.4","field":"q10","text":"<b>Head:<\/b> The king “set the royal crown on her head, and made her queen” (v. 17). How was God placing Esther for something ahead?"},{"type":"h2","text":"Mordecai Saves the King"},{"type":"img","src":"img/est02-v19.jpg","w":1100,"h":733,"alt":"An old city gate tower at the end of a street"},{"type":"p","html":"<sup class=\"v\">19<\/sup> When the virgins were gathered together the second time, Mordecai was sitting in the king’s gate. <sup class=\"v\">20<\/sup> Esther had not yet made known her relatives nor her people, as Mordecai had commanded her; for Esther obeyed Mordecai, like she did when she was brought up by him. <sup class=\"v\">21<\/sup> In those days, while Mordecai was sitting in the king’s gate, two of the king’s eunuchs, Bigthan and Teresh, who were doorkeepers, were angry, and sought to lay hands on the King Ahasuerus. <sup class=\"v\">22<\/sup> This thing became known to Mordecai, who informed Esther the queen; and Esther informed the king in Mordecai’s name. <sup class=\"v\">23<\/sup> When this matter was investigated, and it was found to be so, they were both hanged on a gallows; and it was written in the book of the chronicles in the king’s presence."},{"type":"q","id":"2.5","field":"q11","text":"<b>Heart:<\/b> Look at the image for this section. Mordecai’s good deed “was written in the book of the chronicles” (v. 23), but he was not rewarded. How do you feel when your good deeds go unnoticed?"},{"type":"q","id":"2.6","field":"q12","text":"<b>Action:<\/b> Do one good deed this week that no one will thank you for."}],"prayer":"Father in heaven, you care for the orphan and place your people where you want them (2:7, 17). Give me wisdom as I read, and help me trust where you have put me."},{"num":3,"hero":{"src":"img/est03-hero.jpg","w":1100,"h":733,"alt":"One red game piece standing among yellow pieces"},"blocks":[{"type":"h2","text":"Mordecai Will Not Bow"},{"type":"p","html":"<sup class=\"v\">1<\/sup> After these things King Ahasuerus promoted Haman the son of Hammedatha the Agagite, and advanced him, and set his seat above all the princes who were with him. <sup class=\"v\">2<\/sup> All the king’s servants who were in the king’s gate bowed down, and paid homage to Haman; for the king had so commanded concerning him. But Mordecai didn’t bow down or pay him homage. <sup class=\"v\">3<\/sup> Then the king’s servants, who were in the king’s gate, said to Mordecai, “Why do you disobey the king’s commandment?” <sup class=\"v\">4<\/sup> Now it came to pass, when they spoke daily to him, and he didn’t listen to them, that they told Haman, to see whether Mordecai’s reason would stand; for he had told them that he was a Jew. <sup class=\"v\">5<\/sup> When Haman saw that Mordecai didn’t bow down, nor pay him homage, Haman was full of wrath. <sup class=\"v\">6<\/sup> But he scorned the thought of laying hands on Mordecai alone, for they had made known to him Mordecai’s people. Therefore Haman sought to destroy all the Jews who were throughout the whole kingdom of Ahasuerus, even Mordecai’s people."},{"type":"q","id":"3.1","field":"q13","text":"<b>Head:<\/b> Look at the image that opens this chapter. “Mordecai didn’t bow down or pay him homage” (v. 2). Why do you think Mordecai refused?"},{"type":"q","id":"3.2","field":"q14","text":"<b>Heart:<\/b> “Haman was full of wrath” (v. 5). How do you feel when you see pride turn into anger?"},{"type":"h2","text":"Haman’s Plot"},{"type":"img","src":"img/est03-v07.jpg","w":1100,"h":734,"alt":"A black bag spilling silver coins"},{"type":"p","html":"<sup class=\"v\">7<\/sup> In the first month, which is the month Nisan, in the twelfth year of King Ahasuerus, they cast Pur, that is, the lot, before Haman from day to day, and from month to month, and chose the twelfth month, which is the month Adar. <sup class=\"v\">8<\/sup> Haman said to King Ahasuerus, “There is a certain people scattered abroad and dispersed among the peoples in all the provinces of your kingdom, and their laws are different from other people’s. They don’t keep the king’s laws. Therefore it is not for the king’s profit to allow them to remain. <sup class=\"v\">9<\/sup> If it pleases the king, let it be written that they be destroyed; and I will pay ten thousand talents of silver into the hands of those who are in charge of the king’s business, to bring it into the king’s treasuries.”"},{"type":"p","html":"<sup class=\"v\">10<\/sup> The king took his ring from his hand, and gave it to Haman the son of Hammedatha the Agagite, the Jews’ enemy. <sup class=\"v\">11<\/sup> The king said to Haman, “The silver is given to you, the people also, to do with them as it seems good to you.”"},{"type":"q","id":"3.3","field":"q15","text":"<b>Head:<\/b> Consider the image for this section. Haman said, “their laws are different from other people’s” (v. 8). How did Haman twist the truth about the Jews?"},{"type":"h2","text":"The Decree Goes Out"},{"type":"img","src":"img/est03-v12.jpg","w":1100,"h":665,"alt":"A rider galloping on a brown horse"},{"type":"p","html":"<sup class=\"v\">12<\/sup> Then the king’s scribes were called in on the first month, on the thirteenth day of the month; and all that Haman commanded was written to the king’s local governors, and to the governors who were over every province, and to the princes of every people, to every province according to its writing, and to every people in their language. It was written in the name of King Ahasuerus, and it was sealed with the king’s ring. <sup class=\"v\">13<\/sup> Letters were sent by couriers into all the king’s provinces, to destroy, to kill, and to cause to perish, all Jews, both young and old, little children and women, in one day, even on the thirteenth day of the twelfth month, which is the month Adar, and to plunder their possessions. <sup class=\"v\">14<\/sup> A copy of the letter, that the decree should be given out in every province, was published to all the peoples, that they should be ready against that day. <sup class=\"v\">15<\/sup> The couriers went out in haste by the king’s commandment, and the decree was given out in the citadel of Susa. The king and Haman sat down to drink; but the city of Susa was perplexed."},{"type":"q","id":"3.4","field":"q16","text":"<b>Heart:<\/b> Look at the image for this section. “The king and Haman sat down to drink; but the city of Susa was perplexed” (v. 15). How do you feel about leaders who don’t care about the harm they cause?"},{"type":"q","id":"3.5","field":"q17","text":"<b>Action:<\/b> Is someone around you being treated unfairly? Speak up for them this week."},{"type":"q","id":"3.6","field":"q18","text":"<b>Action:<\/b> Haman’s pride grew into hatred. Where do you need to let go of a grudge this week?"}],"prayer":"God, you see when evil plans are made against your people (3:6). Give me wisdom as I read, and help me stand firm."},{"num":4,"hero":{"src":"img/est04-hero.jpg","w":1100,"h":733,"alt":"A man weeping with his hand over his eyes"},"blocks":[{"type":"h2","text":"Mourning in Sackcloth"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Now when Mordecai found out all that was done, Mordecai tore his clothes, and put on sackcloth with ashes, and went out into the middle of the city, and wailed loudly and bitterly. <sup class=\"v\">2<\/sup> He came even before the king’s gate, for no one is allowed inside the king’s gate clothed with sackcloth. <sup class=\"v\">3<\/sup> In every province, wherever the king’s commandment and his decree came, there was great mourning among the Jews, and fasting, and weeping, and wailing; and many lay in sackcloth and ashes."},{"type":"q","id":"4.1","field":"q19","text":"<b>Head:<\/b> Look at the image that opens this chapter. There was “great mourning among the Jews, and fasting, and weeping, and wailing” (v. 3). How did the people respond to the danger?"},{"type":"h2","text":"Esther Hears the News"},{"type":"img","src":"img/est04-v04.jpg","w":1100,"h":733,"alt":"A young woman reading a letter at a table"},{"type":"p","html":"<sup class=\"v\">4<\/sup> Esther’s maidens and her eunuchs came and told her this, and the queen was exceedingly grieved. She sent clothing to Mordecai, to replace his sackcloth; but he didn’t receive it. <sup class=\"v\">5<\/sup> Then Esther called for Hathach, one of the king’s eunuchs, whom he had appointed to attend her, and commanded him to go to Mordecai, to find out what this was, and why it was. <sup class=\"v\">6<\/sup> So Hathach went out to Mordecai, to city square which was before the king’s gate. <sup class=\"v\">7<\/sup> Mordecai told him of all that had happened to him, and the exact sum of the money that Haman had promised to pay to the king’s treasuries for the destruction of the Jews. <sup class=\"v\">8<\/sup> He also gave him the copy of the writing of the decree that was given out in Susa to destroy them, to show it to Esther, and to declare it to her, and to urge her to go in to the king, to make supplication to him, and to make request before him, for her people."},{"type":"p","html":"<sup class=\"v\">9<\/sup> Hathach came and told Esther the words of Mordecai. <sup class=\"v\">10<\/sup> Then Esther spoke to Hathach, and gave him a message to Mordecai: <sup class=\"v\">11<\/sup> “All the king’s servants, and the people of the king’s provinces, know, that whoever, whether man or woman, comes to the king into the inner court without being called, there is one law for him, that he be put to death, except those to whom the king might hold out the golden scepter, that he may live. I have not been called to come in to the king these thirty days.”"},{"type":"p","html":"<sup class=\"v\">12<\/sup> They told Esther’s words to Mordecai."},{"type":"q","id":"4.2","field":"q20","text":"<b>Heart:<\/b> Consider the image for this section. Esther knew that whoever came to the king without being called could “be put to death” (v. 11). How do you feel when doing right is dangerous?"},{"type":"h2","text":"For Such a Time as This"},{"type":"img","src":"img/est04-v13.jpg","w":1100,"h":733,"alt":"An hourglass with pink sand beside a clock"},{"type":"p","html":"<sup class=\"v\">13<\/sup> Then Mordecai asked them to return this answer to Esther: “Don’t think to yourself that you will escape in the king’s house any more than all the Jews. <sup class=\"v\">14<\/sup> For if you remain silent now, then relief and deliverance will come to the Jews from another place, but you and your father’s house will perish. Who knows if you haven’t come to the kingdom for such a time as this?”"},{"type":"p","html":"<sup class=\"v\">15<\/sup> Then Esther asked them to answer Mordecai, <sup class=\"v\">16<\/sup> “Go, gather together all the Jews who are present in Susa, and fast for me, and neither eat nor drink three days, night or day. I and my maidens will also fast the same way. Then I will go in to the king, which is against the law; and if I perish, I perish.” <sup class=\"v\">17<\/sup> So Mordecai went his way, and did according to all that Esther had commanded him."},{"type":"q","id":"4.3","field":"q21","text":"<b>Head:<\/b> Look at the image for this section. Mordecai said, “Who knows if you haven’t come to the kingdom for such a time as this?” (v. 14). What did he believe about why Esther was queen?"},{"type":"q","id":"4.4","field":"q22","text":"<b>Heart:<\/b> Esther said, “if I perish, I perish” (v. 16). How does her courage move you?"},{"type":"q","id":"4.5","field":"q23","text":"<b>Action:<\/b> Where has God placed you for such a time as this? Take one brave step there this week."},{"type":"q","id":"4.6","field":"q24","text":"<b>Action:<\/b> Esther asked others to fast with her (v. 16). Who could you ask to pray with you about something hard this week?"}],"prayer":"Father in heaven, you bring relief and deliverance in your time (4:14). Give me wisdom as I read, and give me courage for such a time as this."},{"num":5,"hero":{"src":"img/est05-hero.jpg","w":831,"h":1280,"alt":"A golden royal crown ornament"},"blocks":[{"type":"h2","text":"Esther Before the King"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Now on the third day, Esther put on her royal clothing, and stood in the inner court of the king’s house, next to the king’s house. The king sat on his royal throne in the royal house, next to the entrance of the house. <sup class=\"v\">2<\/sup> When the king saw Esther the queen standing in the court, she obtained favor in his sight; and the king held out to Esther the golden scepter that was in his hand. So Esther came near, and touched the top of the scepter. <sup class=\"v\">3<\/sup> Then the king asked her, “What would you like, queen Esther? What is your request? It shall be given you even to the half of the kingdom.”"},{"type":"q","id":"5.1","field":"q25","text":"<b>Heart:<\/b> Look at the image that opens this chapter. Esther “obtained favor in his sight,” and the king held out the golden scepter (v. 2). How do you think Esther felt in that moment?"},{"type":"h2","text":"The First Banquet"},{"type":"img","src":"img/est05-v04.jpg","w":1100,"h":733,"alt":"A dinner table set with candles and glasses"},{"type":"p","html":"<sup class=\"v\">4<\/sup> Esther said, “If it seems good to the king, let the king and Haman come today to the banquet that I have prepared for him.”"},{"type":"p","html":"<sup class=\"v\">5<\/sup> Then the king said, “Bring Haman quickly, so that it may be done as Esther has said.” So the king and Haman came to the banquet that Esther had prepared."},{"type":"p","html":"<sup class=\"v\">6<\/sup> The king said to Esther at the banquet of wine, “What is your petition? It shall be granted you. What is your request? Even to the half of the kingdom it shall be performed.”"},{"type":"p","html":"<sup class=\"v\">7<\/sup> Then Esther answered and said, “My petition and my request is this. <sup class=\"v\">8<\/sup> If I have found favor in the sight of the king, and if it pleases the king to grant my petition and to perform my request, let the king and Haman come to the banquet that I will prepare for them, and I will do tomorrow as the king has said.”"},{"type":"q","id":"5.2","field":"q26","text":"<b>Head:<\/b> Consider the image for this section. Esther invited the king and Haman to a banquet instead of asking right away (vv. 4–8). Why might she have waited?"},{"type":"q","id":"5.3","field":"q27","text":"<b>Action:<\/b> Esther used wisdom and patience. What situation needs your patience this week?"},{"type":"h2","text":"Haman’s Pride and Plan"},{"type":"img","src":"img/est05-v09.jpg","w":1100,"h":733,"alt":"A proud man with his arms crossed"},{"type":"p","html":"<sup class=\"v\">9<\/sup> Then Haman went out that day joyful and glad of heart, but when Haman saw Mordecai in the king’s gate, that he didn’t stand up nor move for him, he was filled with wrath against Mordecai. <sup class=\"v\">10<\/sup> Nevertheless Haman restrained himself, and went home. There, he sent and called for his friends and Zeresh his wife. <sup class=\"v\">11<\/sup> Haman recounted to them the glory of his riches, the multitude of his children, all the things in which the king had promoted him, and how he had advanced him above the princes and servants of the king. <sup class=\"v\">12<\/sup> Haman also said, “Yes, Esther the queen let no man come in with the king to the banquet that she had prepared but myself; and tomorrow I am also invited by her together with the king. <sup class=\"v\">13<\/sup> Yet all this avails me nothing, so long as I see Mordecai the Jew sitting at the king’s gate.”"},{"type":"p","html":"<sup class=\"v\">14<\/sup> Then Zeresh his wife and all his friends said to him, “Let a gallows be made fifty cubits high, and in the morning speak to the king about hanging Mordecai on it. Then go in merrily with the king to the banquet.” This pleased Haman, so he had the gallows made."},{"type":"q","id":"5.4","field":"q28","text":"<b>Head:<\/b> Look at the image for this section. Haman said, “all this avails me nothing, so long as I see Mordecai the Jew” (v. 13). What does this show about pride?"},{"type":"q","id":"5.5","field":"q29","text":"<b>Heart:<\/b> How do you feel when one person spoils your joy?"},{"type":"q","id":"5.6","field":"q30","text":"<b>Action:<\/b> This week, make a list of what you are grateful for, instead of what you lack."}],"prayer":"God, you give favor to those who step out in faith (5:2). Give me wisdom as I read, and help me act with courage and patience."},{"num":6,"hero":{"src":"img/est06-hero.jpg","w":853,"h":1280,"alt":"A candle burning beside an open book at night"},"blocks":[{"type":"h2","text":"The King Can’t Sleep"},{"type":"p","html":"<sup class=\"v\">1<\/sup> On that night, the king couldn’t sleep. He commanded the book of records of the chronicles to be brought, and they were read to the king. <sup class=\"v\">2<\/sup> It was found written that Mordecai had told of Bigthana and Teresh, two of the king’s eunuchs, who were doorkeepers, who had tried to lay hands on the King Ahasuerus. <sup class=\"v\">3<\/sup> The king said, “What honor and dignity has been given to Mordecai for this?”"},{"type":"p","html":"Then the king’s servants who attended him said, “Nothing has been done for him.”"},{"type":"q","id":"6.1","field":"q31","text":"<b>Head:<\/b> Look at the image that opens this chapter. “On that night, the king couldn’t sleep” (v. 1). How was God at work in a sleepless night?"},{"type":"q","id":"6.2","field":"q32","text":"<b>Heart:<\/b> How does it feel to know God can use even small things to change a story?"},{"type":"h2","text":"Haman Honors Mordecai"},{"type":"img","src":"img/est06-v04.jpg","w":1100,"h":733,"alt":"A man riding a white horse"},{"type":"p","html":"<sup class=\"v\">4<\/sup> The king said, “Who is in the court?” Now Haman had come into the outer court of the king’s house, to speak to the king about hanging Mordecai on the gallows that he had prepared for him."},{"type":"p","html":"<sup class=\"v\">5<\/sup> The king’s servants said to him, “Behold, Haman stands in the court.”"},{"type":"p","html":"The king said, “Let him come in.” <sup class=\"v\">6<\/sup> So Haman came in. The king said to him, “What shall be done to the man whom the king delights to honor?”"},{"type":"p","html":"Now Haman said in his heart, “Who would the king delight to honor more than myself?” <sup class=\"v\">7<\/sup> Haman said to the king, “For the man whom the king delights to honor, <sup class=\"v\">8<\/sup> let royal clothing be brought which the king uses to wear, and the horse that the king rides on, and on the head of which a royal crown is set. <sup class=\"v\">9<\/sup> Let the clothing and the horse be delivered to the hand of one of the king’s most noble princes, that they may array the man whom the king delights to honor with them, and have him ride on horseback through the city square, and proclaim before him, ‘Thus it shall be done to the man whom the king delights to honor!’ ”"},{"type":"p","html":"<sup class=\"v\">10<\/sup> Then the king said to Haman, “Hurry and take the clothing and the horse, as you have said, and do this for Mordecai the Jew, who sits at the king’s gate. Let nothing fail of all that you have spoken.”"},{"type":"p","html":"<sup class=\"v\">11<\/sup> Then Haman took the clothing and the horse, and arrayed Mordecai, and had him ride through the city square, and proclaimed before him, “Thus it shall be done to the man whom the king delights to honor!”"},{"type":"q","id":"6.3","field":"q33","text":"<b>Head:<\/b> Consider the image for this section. Haman said in his heart, “Who would the king delight to honor more than myself?” (v. 6). How did pride blind him?"},{"type":"q","id":"6.4","field":"q34","text":"<b>Action:<\/b> Who could you honor this week, even if you get no credit?"},{"type":"h2","text":"Haman Begins to Fall"},{"type":"img","src":"img/est06-v12.jpg","w":1100,"h":602,"alt":"A man walking alone across a field at sunset"},{"type":"p","html":"<sup class=\"v\">12<\/sup> Mordecai came back to the king’s gate, but Haman hurried to his house, mourning and having his head covered. <sup class=\"v\">13<\/sup> Haman recounted to Zeresh his wife and all his friends everything that had happened to him. Then his wise men and Zeresh his wife said to him, “If Mordecai, before whom you have begun to fall, is of Jewish descent, you will not prevail against him, but you will surely fall before him.” <sup class=\"v\">14<\/sup> While they were yet talking with him, the king’s eunuchs came, and hurried to bring Haman to the banquet that Esther had prepared."},{"type":"q","id":"6.5","field":"q35","text":"<b>Heart:<\/b> Look at the image for this section. Haman “hurried to his house, mourning and having his head covered” (v. 12). How do you feel about how quickly things turned for Haman?"},{"type":"q","id":"6.6","field":"q36","text":"<b>Action:<\/b> Where do you need to trust God’s timing this week?"}],"prayer":"Father in heaven, you work even through a sleepless night (6:1). Give me wisdom as I read, and help me trust your timing."},{"num":7,"hero":{"src":"img/est07-hero.jpg","w":1100,"h":733,"alt":"A banquet table with roses and glasses"},"blocks":[{"type":"h2","text":"Esther’s Request"},{"type":"p","html":"<sup class=\"v\">1<\/sup> So the king and Haman came to banquet with Esther the queen. <sup class=\"v\">2<\/sup> The king said again to Esther on the second day at the banquet of wine, “What is your petition, queen Esther? It shall be granted you. What is your request? Even to the half of the kingdom it shall be performed.”"},{"type":"p","html":"<sup class=\"v\">3<\/sup> Then Esther the queen answered, “If I have found favor in your sight, O king, and if it pleases the king, let my life be given me at my petition, and my people at my request. <sup class=\"v\">4<\/sup> For we are sold, I and my people, to be destroyed, to be slain, and to perish. But if we had been sold for male and female slaves, I would have held my peace, although the adversary could not have compensated for the king’s loss.”"},{"type":"q","id":"7.1","field":"q37","text":"<b>Heart:<\/b> Look at the image that opens this chapter. Esther said, “let my life be given me at my petition, and my people at my request” (v. 3). How do you feel about Esther speaking up for her people?"},{"type":"q","id":"7.2","field":"q38","text":"<b>Head:<\/b> Esther said, “we are sold, I and my people” (v. 4). Why did she finally reveal who she was?"},{"type":"h2","text":"Haman Exposed"},{"type":"img","src":"img/est07-v05.jpg","w":853,"h":1280,"alt":"A woman speaking with confidence"},{"type":"p","html":"<sup class=\"v\">5<\/sup> Then King Ahasuerus said to Esther the queen, “Who is he, and where is he who dared presume in his heart to do so?”"},{"type":"p","html":"<sup class=\"v\">6<\/sup> Esther said, “An adversary and an enemy, even this wicked Haman!”"},{"type":"p","html":"Then Haman was afraid before the king and the queen."},{"type":"q","id":"7.3","field":"q39","text":"<b>Action:<\/b> Consider the image for this section. Esther named the evil plainly: “this wicked Haman!” (v. 6). Is there a wrong you need to name honestly this week?"},{"type":"h2","text":"Haman’s End"},{"type":"img","src":"img/est07-v07.jpg","w":1100,"h":569,"alt":"A formal palace garden with a fountain"},{"type":"p","html":"<sup class=\"v\">7<\/sup> The king arose in his wrath from the banquet of wine and went into the palace garden. Haman stood up to make request for his life to Esther the queen; for he saw that there was evil determined against him by the king. <sup class=\"v\">8<\/sup> Then the king returned out of the palace garden into the place of the banquet of wine; and Haman had fallen on the couch where Esther was. Then the king said, “Will he even assault the queen in front of me in the house?” As the word went out of the king’s mouth, they covered Haman’s face."},{"type":"p","html":"<sup class=\"v\">9<\/sup> Then Harbonah, one of the eunuchs who were with the king said, “Behold, the gallows fifty cubits high, which Haman has made for Mordecai, who spoke good for the king, is standing at Haman’s house.”"},{"type":"p","html":"The king said, “Hang him on it!”"},{"type":"p","html":"<sup class=\"v\">10<\/sup> So they hanged Haman on the gallows that he had prepared for Mordecai. Then the king’s wrath was pacified."},{"type":"q","id":"7.4","field":"q40","text":"<b>Head:<\/b> Look at the image for this section. “They hanged Haman on the gallows that he had prepared for Mordecai” (v. 10). What does this show about how evil can turn back on itself?"},{"type":"q","id":"7.5","field":"q41","text":"<b>Heart:<\/b> How do you feel when justice comes at last?"},{"type":"q","id":"7.6","field":"q42","text":"<b>Action:<\/b> Pray this week for people who are in danger because of who they are."}],"prayer":"God, you bring justice and turn evil back on itself (7:10). Give me wisdom as I read, and help me speak up for others."},{"num":8,"hero":{"src":"img/est08-hero.jpg","w":1100,"h":805,"alt":"A signet ring with a green stone beside a seal stamp"},"blocks":[{"type":"h2","text":"Mordecai Honored"},{"type":"p","html":"<sup class=\"v\">1<\/sup> On that day, King Ahasuerus gave the house of Haman, the Jews’ enemy, to Esther the queen. Mordecai came before the king; for Esther had told what he was to her. <sup class=\"v\">2<\/sup> The king took off his ring, which he had taken from Haman, and gave it to Mordecai. Esther set Mordecai over the house of Haman."},{"type":"q","id":"8.1","field":"q43","text":"<b>Head:<\/b> Look at the image that opens this chapter. The king gave Mordecai the ring, “which he had taken from Haman” (v. 2). What does this reversal show?"},{"type":"h2","text":"Esther Pleads Again"},{"type":"p","html":"<sup class=\"v\">3<\/sup> Esther spoke yet again before the king, and fell down at his feet, and begged him with tears to put away the mischief of Haman the Agagite, and his plan that he had planned against the Jews. <sup class=\"v\">4<\/sup> Then the king held out to Esther the golden scepter. So Esther arose, and stood before the king. <sup class=\"v\">5<\/sup> She said, “If it pleases the king, and if I have found favor in his sight, and the thing seem right to the king, and I am pleasing in his eyes, let it be written to reverse the letters devised by Haman, the son of Hammedatha the Agagite, which he wrote to destroy the Jews who are in all the king’s provinces. <sup class=\"v\">6<\/sup> For how can I endure to see the evil that would come to my people? How can I endure to see the destruction of my relatives?”"},{"type":"p","html":"<sup class=\"v\">7<\/sup> Then King Ahasuerus said to Esther the queen and to Mordecai the Jew, “See, I have given Esther the house of Haman, and they have hanged him on the gallows, because he laid his hand on the Jews. <sup class=\"v\">8<\/sup> Write also to the Jews, as it pleases you, in the king’s name, and seal it with the king’s ring; for the writing which is written in the king’s name, and sealed with the king’s ring, may not be reversed by any man.”"},{"type":"q","id":"8.2","field":"q44","text":"<b>Heart:<\/b> Esther asked, “how can I endure to see the evil that would come to my people?” (v. 6). How do you feel about Esther’s love for her people?"},{"type":"h2","text":"A New Decree"},{"type":"img","src":"img/est08-v09.jpg","w":1100,"h":733,"alt":"A quill pen and candle on a writing desk"},{"type":"p","html":"<sup class=\"v\">9<\/sup> Then the king’s scribes were called at that time, in the third month, which is the month Sivan, on the twenty-third day of the month; and it was written according to all that Mordecai commanded to the Jews, and to the local governors, and the governors and princes of the provinces which are from India to Ethiopia, one hundred twenty-seven provinces, to every province according to its writing, and to every people in their language, and to the Jews in their writing, and in their language. <sup class=\"v\">10<\/sup> He wrote in the name of King Ahasuerus, and sealed it with the king’s ring, and sent letters by courier on horseback, riding on royal horses that were bred from swift steeds. <sup class=\"v\">11<\/sup> In those letters, the king granted the Jews who were in every city to gather themselves together, and to defend their life, to destroy, to kill, and to cause to perish, all the power of the people and province that would assault them, their little ones and women, and to plunder their possessions, <sup class=\"v\">12<\/sup> on one day in all the provinces of King Ahasuerus, on the thirteenth day of the twelfth month, which is the month Adar. <sup class=\"v\">13<\/sup> A copy of the letter, that the decree should be given out in every province, was published to all the peoples, that the Jews should be ready for that day to avenge themselves on their enemies. <sup class=\"v\">14<\/sup> So the couriers who rode on royal horses went out, hastened and pressed on by the king’s commandment. The decree was given out in the citadel of Susa."},{"type":"q","id":"8.3","field":"q45","text":"<b>Head:<\/b> Consider the image for this section. The first decree could not be reversed (v. 8), so a new decree let the Jews defend themselves (v. 11). How did God make a way where there seemed to be none?"},{"type":"q","id":"8.4","field":"q46","text":"<b>Action:<\/b> Who could you help defend or protect this week?"},{"type":"h2","text":"Light and Gladness"},{"type":"img","src":"img/est08-v15.jpg","w":1100,"h":733,"alt":"Fireworks over a city river at night"},{"type":"p","html":"<sup class=\"v\">15<\/sup> Mordecai went out of the presence of the king in royal clothing of blue and white, and with a great crown of gold, and with a robe of fine linen and purple; and the city of Susa shouted and was glad. <sup class=\"v\">16<\/sup> The Jews had light, gladness, joy, and honor. <sup class=\"v\">17<\/sup> In every province, and in every city, wherever the king’s commandment and his decree came, the Jews had gladness, joy, a feast, and a good day. Many from among the peoples of the land became Jews; for the fear of the Jews was fallen on them."},{"type":"q","id":"8.5","field":"q47","text":"<b>Heart:<\/b> Look at the image for this section. “The Jews had light, gladness, joy, and honor” (v. 16). How does it feel when sorrow turns to joy?"},{"type":"q","id":"8.6","field":"q48","text":"<b>Action:<\/b> “Many from among the peoples of the land became Jews” (v. 17). How could your joy in God draw others to him this week?"}],"prayer":"Father in heaven, you make a way where there seems to be none (8:11). Give me wisdom as I read, and help me protect the weak."},{"num":9,"hero":{"src":"img/est09-hero.jpg","w":1100,"h":733,"alt":"An old city and its bridge at dawn"},"blocks":[{"type":"h2","text":"The Day Is Turned Around"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Now in the twelfth month, which is the month Adar, on the thirteenth day of the month, when the king’s commandment and his decree came near to be put in execution, on the day that the enemies of the Jews hoped to conquer them, (but it was turned out the opposite happened, that the Jews conquered those who hated them), <sup class=\"v\">2<\/sup> the Jews gathered themselves together in their cities throughout all the provinces of the King Ahasuerus, to lay hands on those who wanted to harm them. No one could withstand them, because the fear of them had fallen on all the people. <sup class=\"v\">3<\/sup> All the princes of the provinces, the local governors, the governors, and those who did the king’s business helped the Jews, because the fear of Mordecai had fallen on them. <sup class=\"v\">4<\/sup> For Mordecai was great in the king’s house, and his fame went out throughout all the provinces; for the man Mordecai grew greater and greater. <sup class=\"v\">5<\/sup> The Jews struck all their enemies with the stroke of the sword, and with slaughter and destruction, and did what they wanted to those who hated them. <sup class=\"v\">6<\/sup> In the citadel of Susa, the Jews killed and destroyed five hundred men. <sup class=\"v\">7<\/sup> They killed Parshandatha, Dalphon, Aspatha, <sup class=\"v\">8<\/sup> Poratha, Adalia, Aridatha, <sup class=\"v\">9<\/sup> Parmashta, Arisai, Aridai, and Vaizatha, <sup class=\"v\">10<\/sup> the ten sons of Haman the son of Hammedatha, the Jews’ enemy, but they didn’t lay their hand on the plunder."},{"type":"q","id":"9.1","field":"q49","text":"<b>Head:<\/b> Look at the image that opens this chapter. On the day “that the enemies of the Jews hoped to conquer them,” the opposite happened (v. 1). Who turned the day around?"},{"type":"h2","text":"A Second Day in Susa"},{"type":"p","html":"<sup class=\"v\">11<\/sup> On that day, the number of those who were slain in the citadel of Susa was brought before the king. <sup class=\"v\">12<\/sup> The king said to Esther the queen, “The Jews have slain and destroyed five hundred men in the citadel of Susa, including the ten sons of Haman; what then have they done in the rest of the king’s provinces! Now what is your petition? It shall be granted you. What is your further request? It shall be done.”"},{"type":"p","html":"<sup class=\"v\">13<\/sup> Then Esther said, “If it pleases the king, let it be granted to the Jews who are in Susa to do tomorrow also according to today’s decree, and let Haman’s ten sons be hanged on the gallows.”"},{"type":"p","html":"<sup class=\"v\">14<\/sup> The king commanded this to be done. A decree was given out in Susa; and they hanged Haman’s ten sons. <sup class=\"v\">15<\/sup> The Jews who were in Susa gathered themselves together on the fourteenth day also of the month Adar, and killed three hundred men in Susa; but they didn’t lay their hand on the plunder. <sup class=\"v\">16<\/sup> The other Jews who were in the king’s provinces gathered themselves together, defended their lives, had rest from their enemies, and killed seventy-five thousand of those who hated them; but they didn’t lay their hand on the plunder."},{"type":"q","id":"9.2","field":"q50","text":"<b>Heart:<\/b> Three times we read that they did not lay their hand on the plunder (vv. 10, 15, 16). How do you feel about their restraint?"},{"type":"h2","text":"Rest and Feasting"},{"type":"img","src":"img/est09-v17.jpg","w":1100,"h":734,"alt":"A table spread with many shared dishes"},{"type":"p","html":"<sup class=\"v\">17<\/sup> This was done on the thirteenth day of the month Adar; and on the fourteenth day of that month they rested and made it a day of feasting and gladness. <sup class=\"v\">18<\/sup> But the Jews who were in Susa assembled together on the thirteenth and on the fourteenth days of the month; and on the fifteenth day of that month, they rested, and made it a day of feasting and gladness. <sup class=\"v\">19<\/sup> Therefore the Jews of the villages, who live in the unwalled towns, make the fourteenth day of the month Adar a day of gladness and feasting, a good day, and a day of sending presents of food to one another."},{"type":"q","id":"9.3","field":"q51","text":"<b>Heart:<\/b> Consider the image for this section. After the danger “they rested and made it a day of feasting and gladness” (v. 17). How does rest after a hard time feel?"},{"type":"h2","text":"The Feast of Purim"},{"type":"img","src":"img/est09-v20.jpg","w":1100,"h":735,"alt":"Hands offering a gift of walnuts"},{"type":"p","html":"<sup class=\"v\">20<\/sup> Mordecai wrote these things, and sent letters to all the Jews who were in all the provinces of the king Ahasuerus, both near and far, <sup class=\"v\">21<\/sup> to enjoin them that they should keep the fourteenth and fifteenth days of the month Adar yearly, <sup class=\"v\">22<\/sup> as the days in which the Jews had rest from their enemies, and the month which was turned to them from sorrow to gladness, and from mourning into a good day; that they should make them days of feasting and gladness, and of sending presents of food to one another, and gifts to the needy. <sup class=\"v\">23<\/sup> The Jews accepted the custom that they had begun, as Mordecai had written to them; <sup class=\"v\">24<\/sup> because Haman the son of Hammedatha, the Agagite, the enemy of all the Jews, had plotted against the Jews to destroy them, and had cast “Pur”, that is the lot, to consume them, and to destroy them; <sup class=\"v\">25<\/sup> but when this became known to the king, he commanded by letters that his wicked plan, which he had planned against the Jews, should return on his own head, and that he and his sons should be hanged on the gallows."},{"type":"p","html":"<sup class=\"v\">26<\/sup> Therefore they called these days “Purim”, from the word “Pur.” Therefore because of all the words of this letter, and of that which they had seen concerning this matter, and that which had come to them, <sup class=\"v\">27<\/sup> the Jews established and imposed on themselves, and on their descendants, and on all those who joined themselves to them, so that it should not fail that they would keep these two days according to what was written, and according to its appointed time, every year; <sup class=\"v\">28<\/sup> and that these days should be remembered and kept throughout every generation, every family, every province, and every city; and that these days of Purim should not fail from among the Jews, nor their memory perish from their offspring,"},{"type":"p","html":"<sup class=\"v\">29<\/sup> Then Esther the queen, the daughter of Abihail, and Mordecai the Jew, wrote with all authority to confirm this second letter of Purim. <sup class=\"v\">30<\/sup> He sent letters to all the Jews, to the hundred twenty-seven provinces of the kingdom of Ahasuerus, with words of peace and truth, <sup class=\"v\">31<\/sup> to confirm these days of Purim in their appointed times, as Mordecai the Jew and Esther the queen had decreed, and as they had imposed upon themselves and their descendants, in the matter of the fastings and their cry. <sup class=\"v\">32<\/sup> The commandment of Esther confirmed these matters of Purim; and it was written in the book."},{"type":"q","id":"9.4","field":"q52","text":"<b>Head:<\/b> Look at the image for this section. The month “was turned to them from sorrow to gladness, and from mourning into a good day” (v. 22). Why did they make it a yearly feast?"},{"type":"q","id":"9.5","field":"q53","text":"<b>Action:<\/b> Purim included “sending presents of food to one another, and gifts to the needy” (v. 22). Who could you give a gift to this week?"},{"type":"q","id":"9.6","field":"q54","text":"<b>Action:<\/b> “These days should be remembered and kept throughout every generation” (v. 28). How could you help your family remember what God has done?"}],"prayer":"God, you turn sorrow into gladness and mourning into a good day (9:22). Give me wisdom as I read, and help me remember what you have done."},{"num":10,"hero":{"src":"img/est10-hero.jpg","w":1100,"h":735,"alt":"Islands in the sea beyond a rocky coast"},"blocks":[{"type":"h2","text":"The King’s Power"},{"type":"p","html":"<sup class=\"v\">1<\/sup> King Ahasuerus laid a tribute on the land, and on the islands of the sea."},{"type":"q","id":"10.1","field":"q55","text":"<b>Head:<\/b> Look at the image that opens this chapter. The king laid tribute on the land and on “the islands of the sea” (v. 1). Why might the book end by mentioning the king’s power?"},{"type":"h2","text":"The Greatness of Mordecai"},{"type":"img","src":"img/est10-v02.jpg","w":1100,"h":733,"alt":"An old handwritten book of records"},{"type":"p","html":"<sup class=\"v\">2<\/sup> All the acts of his power and of his might, and the full account of the greatness of Mordecai, to which the king advanced him, aren’t they written in the book of the chronicles of the kings of Media and Persia?"},{"type":"q","id":"10.2","field":"q56","text":"<b>Heart:<\/b> Consider the image for this section. The greatness of Mordecai was written in the book of the chronicles (v. 2). How do you feel about how your life will be remembered?"},{"type":"h2","text":"Seeking the Good of His People"},{"type":"img","src":"img/est10-v03.jpg","w":1100,"h":726,"alt":"Two people shaking hands warmly"},{"type":"p","html":"<sup class=\"v\">3<\/sup> For Mordecai the Jew was next to King Ahasuerus, and great among the Jews, and accepted by the multitude of his brothers, seeking the good of his people, and speaking peace to all his descendants."},{"type":"q","id":"10.3","field":"q57","text":"<b>Head:<\/b> Look at the image for this section. Mordecai was “seeking the good of his people, and speaking peace to all his descendants” (v. 3). What kind of leader was Mordecai?"},{"type":"q","id":"10.4","field":"q58","text":"<b>Heart:<\/b> God is never named in Esther, yet he raised up Esther and Mordecai at just the right time. How does it feel to know God works even when he seems hidden?"},{"type":"q","id":"10.5","field":"q59","text":"<b>Action:<\/b> How could you seek the good of the people around you this week?"},{"type":"q","id":"10.6","field":"q60","text":"<b>Action:<\/b> Who could you speak peace to this week?"}],"prayer":"Father in heaven, you raise up leaders who seek the good of others (10:3). Give me wisdom as I read, and help me seek the good of those around me."}],"discussion":{"intro":"Linking LIFE and SCRIPTURE using IMAGES is best done by asking questions. Visual Esther provides many such questions within the chapters. Below are ten types of image-based questions. These types and examples can help you craft your own questions as you lead group discussions and reflect personally on a passage.","types":[["Image to Story",null,["What story do you see in this image?","If an image is worth a thousand words, what words would you put with this image?"]],["Response to Image",null,["How do you respond to this image?","What emotions or feelings surface in you as you look at the picture?","How might these emotions link to your life story?"]],["Imaginations","a mental image, without looking at a picture",["As you consider the Bible story, how would you imagine it playing out?","How might you imagine yourself in that story?"]],["Link Image to Person",null,["If you put yourself in this picture, where would you be?","What would you be feeling? Thinking? Doing? Saying?","How might this image connect with your longings as a human being? (Consider longings such as: belong, intimacy, protect, provide, build, order, nurture, change, justice, mercy, explore, know, create, transcend.)","What message does this image convey? How might the image appeal to your decisions in life (choice of friends, career, purchases)?"]],["Link Image to Concept",null,["As you look at this image, how might it connect with the concept of grace, mercy, identity or power?","Consider these deep metaphors: balance, transformation, journey, container, connection, resource, control. (Gerald and Lindsay Zaltman, 2008). Which metaphor best relates to this image? Explain."]],["Link Image to Attractions, Aversions and Decisions",null,["Are you attracted to this image? If so, why? How do you usually manage your attractions?","Do you dislike this image? If so, why? How do you usually manage your aversions?","How might this image influence the way you make decisions?"]],["Link Image to God",null,["Where would you imagine God in this picture?","What is he doing? Thinking? Feeling? Saying? Explain why."]],["Link Image to Bible",null,["How do you see this image connecting with this passage?","What image might better connect with this passage for you?"]],["Link Image to Culture",null,["Our culture surrounds us with images. Which images in the past week relate to this passage? How did you respond to them?","What is the message of that image from the culture?","Does that cultural message align with the message of the Bible? Explain."]],["Link Image to Transformation",null,["As you reflect on this image and the passage, what surfaces in your heart? Where are you open to change, or closed to change?","How do this image and passage shape your view of God and his purposes? Is your heart aligned with God’s purposes?","How might this image encourage you in your daily walk with God?"]]]},"credits":[{"where":"Cover","desc":"A grand palace reflected in still water at sunset","page":"https://pixabay.com/photos/bordeaux-7173548/","user":""},{"where":"Welcome page","desc":"A royal coat of arms on an iron gate","page":"https://pixabay.com/photos/london-1932131/","user":""},{"where":"Welcome page","desc":"An open Bible and reading glasses by candlelight","page":"https://pixabay.com/photos/book-1936547/","user":""},{"where":"Welcome page","desc":"A palace courtyard with lit arches at dusk","page":"https://pixabay.com/photos/graz-7303533/","user":""},{"where":"Esther 1, opening photo","desc":"A banquet table with wine glasses and dishes","page":"https://pixabay.com/photos/glasses-8470536/","user":""},{"where":"Esther 1, Queen Vashti Refuses","desc":"A closed wooden palace door","page":"https://pixabay.com/photos/door-108198/","user":""},{"where":"Esther 1, The Advice of the Wise Men","desc":"An old handwritten scroll on a black background","page":"https://pixabay.com/photos/letter-1156658/","user":""},{"where":"Esther 2, opening photo","desc":"A jeweled golden crown","page":"https://pixabay.com/photos/crown-511005/","user":""},{"where":"Esther 2, Mordecai and Esther","desc":"A smiling grandfather carrying a young girl on his shoulders","page":"https://pixabay.com/photos/family-4206596/","user":""},{"where":"Esther 2, Mordecai Saves the King","desc":"An old city gate tower at the end of a street","page":"https://pixabay.com/photos/tower-7706096/","user":""},{"where":"Esther 3, opening photo","desc":"One red game piece standing among yellow pieces","page":"https://pixabay.com/photos/pawns-7083235/","user":""},{"where":"Esther 3, Haman’s Plot","desc":"A black bag spilling silver coins","page":"https://pixabay.com/photos/bag-of-coins-1335962/","user":""},{"where":"Esther 3, The Decree Goes Out","desc":"A rider galloping on a brown horse","page":"https://pixabay.com/photos/horse-4372626/","user":""},{"where":"Esther 4, opening photo","desc":"A man weeping with his hand over his eyes","page":"https://pixabay.com/photos/crying-african-man-4670799/","user":""},{"where":"Esther 4, Esther Hears the News","desc":"A young woman reading a letter at a table","page":"https://pixabay.com/photos/person-851449/","user":""},{"where":"Esther 4, For Such a Time as This","desc":"An hourglass with pink sand beside a clock","page":"https://pixabay.com/photos/hourglass-1703330/","user":""},{"where":"Esther 5, opening photo","desc":"A golden royal crown ornament","page":"https://pixabay.com/photos/crown-3616684/","user":""},{"where":"Esther 5, The First Banquet","desc":"A dinner table set with candles and glasses","page":"https://pixabay.com/photos/dinner-791142/","user":""},{"where":"Esther 5, Haman’s Pride and Plan","desc":"A proud man with his arms crossed","page":"https://pixabay.com/photos/angry-2766265/","user":""},{"where":"Esther 6, opening photo","desc":"A candle burning beside an open book at night","page":"https://pixabay.com/photos/candle-6942931/","user":""},{"where":"Esther 6, Haman Honors Mordecai","desc":"A man riding a white horse","page":"https://pixabay.com/photos/horse-5250387/","user":""},{"where":"Esther 6, Haman Begins to Fall","desc":"A man walking alone across a field at sunset","page":"https://pixabay.com/photos/alone-2751484/","user":""},{"where":"Esther 7, opening photo","desc":"A banquet table with roses and glasses","page":"https://pixabay.com/photos/rose-4029437/","user":""},{"where":"Esther 7, Haman Exposed","desc":"A woman speaking with confidence","page":"https://pixabay.com/photos/meeting-7564972/","user":""},{"where":"Esther 7, Haman’s End","desc":"A formal palace garden with a fountain","page":"https://pixabay.com/photos/garden-2040714/","user":""},{"where":"Esther 8, opening photo","desc":"A signet ring with a green stone beside a seal stamp","page":"https://pixabay.com/photos/ring-1017797/","user":""},{"where":"Esther 8, A New Decree","desc":"A quill pen and candle on a writing desk","page":"https://pixabay.com/photos/poetry-7509085/","user":""},{"where":"Esther 8, Light and Gladness","desc":"Fireworks over a city river at night","page":"https://pixabay.com/photos/fireworks-4021214/","user":""},{"where":"Esther 9, opening photo","desc":"An old city and its bridge at dawn","page":"https://pixabay.com/photos/town-7015699/","user":""},{"where":"Esther 9, Rest and Feasting","desc":"A table spread with many shared dishes","page":"https://pixabay.com/photos/restaurant-7002696/","user":""},{"where":"Esther 9, The Feast of Purim","desc":"Hands offering a gift of walnuts","page":"https://pixabay.com/photos/nuts-1839438/","user":""},{"where":"Esther 10, opening photo","desc":"Islands in the sea beyond a rocky coast","page":"https://pixabay.com/photos/sea-7233667/","user":""},{"where":"Esther 10, The Greatness of Mordecai","desc":"An old handwritten book of records","page":"https://pixabay.com/photos/book-2553104/","user":""},{"where":"Esther 10, Seeking the Good of His People","desc":"Two people shaking hands warmly","page":"https://pixabay.com/photos/handshake-7249766/","user":""}],"master":{"welcome":"Master Questions. Three questions go with you through the whole book. You will find them again at the end of every chapter, with a box for your response, and the Summary after Esther 10 reviews them for the whole book. Responses and highlights are kept on this device only.","after":2,"chapter":"Step back and look at Esther {n} as a whole.","items":[["head","HEAD","What was the historical and cultural context of the original readers? What did this passage mean to them? (Context can be hard to know for sure, but it is important and helpful to consider.)"],["heart","HEART","What does this passage reveal about who God is? How does my heart respond to who He is? Is my heart open to Him as He reveals Himself? Am I judging God?"],["action","ACTION","What actions is God impressing on me to take? What should I carry with me into the future from this book?"]]},"summary":{"img":null,"intro":"You have read all 10 chapters of Esther. This Summary looks back over the whole book through the three Master Questions. Read each review, then write your own response in the boxes at the end.","respond":"Now answer the Master Questions for the whole book of Esther.","parts":[["head","Here is what we can say about the people who first heard Esther.",[["Jews far from home","Many Jews stayed in Persia after the exile, like Mordecai, who “had been carried away from Jerusalem with the captives” (2:6)."],["A powerful empire","King Ahasuerus ruled “from India even to Ethiopia, over one hundred twenty-seven provinces” (1:1)."],["A plot against a whole people","Haman’s decree was “to destroy, to kill, and to cause to perish, all Jews” (3:13)."],["The feast of Purim","The book explains why the Jews keep Purim, the days when sorrow was turned to gladness (9:22, 26)."],["What the book meant to them","God is never named in Esther, yet he is at work everywhere. Jews scattered among the nations could trust that God had not forgotten them (4:14)."]],"Knowing their world helps you hear Esther as they did. Then ask what God is saying to you through it."],["heart","“Who knows if you haven’t come to the kingdom for such a time as this?” (4:14). Here is what Esther shows about who God is, even though his name is never spoken.",[["He cares for the orphan","“Mordecai took her for his own daughter” (2:7)."],["He places his people","“he set the royal crown on her head, and made her queen” (2:17)."],["He provides deliverance","“relief and deliverance will come to the Jews from another place” (4:14)."],["He works through small things","“On that night, the king couldn’t sleep” (6:1)."],["He humbles the proud","“They hanged Haman on the gallows that he had prepared for Mordecai” (7:10)."],["He reverses evil","“it was turned out the opposite happened” (9:1)."],["He turns sorrow into joy","“from sorrow to gladness, and from mourning into a good day” (9:22)."]],"Am I judging God? Esther tells of a law meant to destroy a whole people and of the bloodshed on the day the Jews defended themselves (3:13; 9:5–16). These parts can be hard to accept. How does your heart respond to who God is? Is your heart open to him, or are you judging him?"],["action","Esther risked her life for her people. Here are steps the book impresses on its readers.",[["Care for others","“Mordecai walked every day in front of the court of the women’s house” (2:11)."],["Do good even when it goes unnoticed","Mordecai saved the king’s life, and it was simply “written in the book of the chronicles” (2:23)."],["Don’t stay silent","“For if you remain silent now” (4:14), others will suffer and you will lose your place in God’s work."],["Ask others to pray with you","“gather together all the Jews who are present in Susa, and fast for me” (4:16)."],["Be courageous","“if I perish, I perish” (4:16)."],["Be wise and patient","“let the king and Haman come to the banquet that I will prepare for them” (5:8)."],["Speak up for others","“let my life be given me at my petition, and my people at my request” (7:3)."],["Remember and give","“sending presents of food to one another, and gifts to the needy” (9:22)."]],"Carry this with you: “The Jews had light, gladness, joy, and honor” (8:16)."]]},"deeper":{"img":null,"intro":"Going Deeper is a short study guide to the whole book of Esther. Use it after you finish reading, or alongside it, to see the big picture: who wrote it and when, the world of the Persian court, how the book is built, the themes and emotions that run through it, and free websites for further study.","sections":[["overview","Author and book overview"],["history","Historical and cultural insights"],["chart","Chart of the book"],["themes","Major themes and emotions"],["resources","Free resources online"]],"overviewLead":"Esther tells how a young Jewish woman became queen of Persia and saved her people from destruction. Her cousin Mordecai would not bow to Haman, and Haman plotted to kill every Jew in the empire. Esther risked her life, saying “if I perish, I perish” (4:16). God is never named, yet through a sleepless night, a banquet and a reversal of every plan, sorrow was “turned to them … to gladness” (9:22).","overview":[["Author","The book does not name its author. It was written by a Jew who knew the Persian court well, perhaps drawing on Mordecai’s own records (9:20)."],["Date","The events took place during the reign of Ahasuerus, also known as Xerxes I, who ruled from 486 to 465 B.C. The book was probably written within a century or so after that."],["Place","Susa, the Persian capital, with the king’s palace, gate and garden (1:2; 2:19; 7:7)."],["First hearers","Jews living among the nations after the exile, many of whom never returned to Judah (2:5–6; 9:20)."],["Purpose","To show that God keeps and protects his people even when he seems hidden, and to explain the feast of Purim (4:14; 9:26–28)."],["Key verses","4:14; 4:16; 6:1; 8:16; 9:1; 9:22; 10:3."],["How the book is built","Chapters 1–2: Esther becomes queen. Chapters 3–5: Haman’s plot and Esther’s courage. Chapters 6–7: Haman’s fall. Chapters 8–10: the Jews delivered and Purim begun."],["Esther and Jesus","Esther risked her life to stand before the king for her people. Jesus gave his life to save his people and now speaks for them before the Father (Hebrews 7:25)."]],"history":[["Ahasuerus","Ahasuerus is the Hebrew form of the name the Greeks called Xerxes. His empire stretched “from India even to Ethiopia” (1:1)."],["Susa","Susa was a royal capital of Persia. Archaeologists have uncovered its great palace and audience hall."],["Laws that could not change","Persian royal laws could not be reversed, so the king had to make a second decree to let the Jews defend themselves (1:19; 8:8)."],["The king’s presence","No one could come to the king uninvited, on pain of death, unless he held out his golden scepter (4:11)."],["The king’s ring","A signet ring sealed royal letters with the king’s authority. It passed from Haman to Mordecai (3:10; 8:2)."],["Agagite and Benjamite","Haman was an Agagite and Mordecai a Benjamite, descended from Kish. This recalls the old conflict between King Saul, son of Kish, and Agag king of Amalek (2:5; 3:1; 1 Samuel 15)."],["Purim","Purim comes from “Pur,” the lot that Haman cast to choose the day of destruction. Jews still keep it each spring (3:7; 9:24–26)."],["Royal records","The Persian kings kept chronicles of service to the crown, which is how Mordecai’s good deed was found (2:23; 6:1–2)."]],"chart":[["Vashti removed","1:1–22",1,22,"The king’s great feast; Queen Vashti refuses and is put away.","1:12","“The queen Vashti refused to come”"],["Esther made queen","2:1–23",2,23,"Esther is chosen; Mordecai saves the king’s life.","2:17","“he set the royal crown on her head”"],["Haman’s plot","3:1–15",3,15,"Mordecai will not bow; Haman’s decree to destroy the Jews.","3:6","“Haman sought to destroy all the Jews”"],["Esther’s choice","4:1–5:14",4,31,"Mourning, fasting and Esther’s courage; the first banquet.","4:14","“for such a time as this”"],["The great reversal","6:1–7:10",6,24,"A sleepless king honors Mordecai; Haman is exposed and falls.","6:1","“the king couldn’t sleep”"],["The new decree","8:1–17",8,17,"Mordecai is raised up; the Jews may defend themselves.","8:16","“light, gladness, joy, and honor”"],["Purim","9:1–10:3",9,35,"The day is turned around; a yearly feast of joy; Mordecai’s greatness.","9:22","“from sorrow to gladness”"]],"chartLead":"The whole book of Esther, drawn to scale by verses. Tap a color to open that part of the book.","chartLabel":"Chart of the book of Esther","ticks":[["Esther 1",0],["3",31.44],["5",50.3],["8",73.95],["10",100]],"refHead":"Passage","refWord":"Esther","roundsTitle":"The great reversals of Esther","roundsHead":["What was planned","What happened instead","Who was raised up","Key verse"],"roundsEmph":[],"rounds":[["Vashti is queen","An orphan becomes queen","Esther","“made her queen instead of Vashti” (2:17)"],["Haman will be honored","Haman must honor Mordecai","Mordecai","“the man whom the king delights to honor” (6:11)"],["A gallows for Mordecai","Haman is hanged on it","Mordecai","“the gallows that he had prepared for Mordecai” (7:10)"],["The ring with Haman","The ring given to Mordecai","Mordecai","“gave it to Mordecai” (8:2)"],["A day to destroy the Jews","The Jews are saved","The Jews","“it was turned out the opposite happened” (9:1)"],["Mourning and fasting","Feasting and gladness","The Jews","“from mourning into a good day” (9:22)"]],"roundsNote":"Esther is a book of reversals. Every plan of the enemy is turned upside down, showing a hidden hand at work: “it was turned out the opposite happened” (9:1).","themes":[["God’s hidden care","“relief and deliverance will come to the Jews from another place” (4:14)."],["Courage","“if I perish, I perish” (4:16)."],["Pride and its fall","“Who would the king delight to honor more than myself?” (6:6)."],["Timing","“On that night, the king couldn’t sleep” (6:1)."],["Speaking up","“let my life be given me at my petition, and my people at my request” (7:3)."],["Reversal","“it was turned out the opposite happened” (9:1)."],["Remembering with joy","“These days should be remembered and kept throughout every generation” (9:28)."]],"emotionsTitle":"Emotions: anger, fear, courage and joy","emotionsLead":"Esther moves from feast to fear to feast again. It shows a king’s anger, Haman’s pride and rage, the Jews’ mourning, Esther’s fear and courage, Haman’s shame and terror, and at last the light, gladness and joy of a people saved. Follow these feelings through the book, and let them help you bring your own feelings to God.","emotions":[["Anger","1:12"],["Love","2:17"],["Wrath","3:5"],["Confusion","3:15"],["Mourning","4:3"],["Grief","4:4"],["Courage","4:16"],["Pride","5:11"],["Shame","6:12"],["Terror","7:6"],["Joy","8:16"],["Gladness","9:22"]],"resourcesLead":"These free websites can help you study Esther further. They are independent of Visual Esther, and you need an internet connection to open them.","resources":[["Blue Letter Bible: Esther with Hebrew word study","https://www.blueletterbible.org/kjv/est/1/1/ss1/","Read Esther with Strong’s numbers linked to Hebrew definitions, plus cross-references and commentaries for every verse."],["Blue Letter Bible: Introduction to Esther","https://www.blueletterbible.org/esv-study-bible/old-testament/introductions/introduction-to-esther.cfm","The ESV Global Study Bible’s introduction, with author, date, themes and an outline of the book."],["Matthew Henry’s Commentary on Esther","https://www.biblegateway.com/resources/matthew-henry/Esther","A classic devotional commentary from the early 1700s, chapter by chapter."],["Enduring Word Commentary on Esther","https://enduringword.com/bible-commentary/esther-1/","David Guzik’s verse-by-verse commentary, with video and audio teaching."],["BibleProject: Esther","https://bibleproject.com/explore/video/esther/","A short animated overview of Esther and God’s hidden hand in the story."]]},"stats":{"questions":60,"photos":30,"chapters":10}}</script>
+<script>
+(function () {
+  "use strict";
+  var BOOK = JSON.parse(document.getElementById("book-data").textContent);
+  var CH = BOOK.chapters;
+  var main = document.getElementById("main");
+
+  /* ---------- storage (one browser only) ---------- */
+  var KEY = "visual-esther.responses.v1";
+  var OLD_KEYS = [];
+  var PREF = "visual-esther.prefs.v1";
+  var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  var STANDALONE = window.navigator.standalone === true || (!!window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (STANDALONE) document.documentElement.classList.add("standalone");
+  var SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Share"><path d="M8 1.5v8M5 4.5l3-3 3 3M4.5 7H3.5v7h9V7h-1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var store = null;
+  try { var t = "__vl"; window.localStorage.setItem(t, "1"); window.localStorage.removeItem(t); store = window.localStorage; } catch (e) { store = null; }
+  function readJSON(k) { if (!store) return {}; try { return JSON.parse(store.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function writeJSON(k, v) { if (!store) return false; try { store.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  if (store) OLD_KEYS.forEach(function (k) { try { store.removeItem(k); } catch (e) {} });
+  var responses = readJSON(KEY);
+  var prefs = readJSON(PREF);
+
+  /* ---------- indexes ---------- */
+  var QUESTIONS = [];
+  CH.forEach(function (c) {
+    c.sections = [];
+    c.questions = [];
+    c.blocks.forEach(function (b, i) {
+      b.domId = "c" + c.num + "-b" + i;
+      if (b.type === "h2") c.sections.push({ text: b.text, id: b.domId });
+      if (b.type === "q") { var q = { ch: c.num, id: b.id, field: b.field, text: b.text, domId: b.domId }; c.questions.push(q); QUESTIONS.push(q); }
+    });
+  });
+  var MQ = BOOK.master.items;
+  var MQFIELDS = [];
+  CH.forEach(function (c) {
+    c.mq = MQ.map(function (m) { var f = { ch: c.num, key: m[0], label: m[1], text: m[2], field: "mq" + c.num + "-" + m[0], domId: "c" + c.num + "-mq-" + m[0] }; MQFIELDS.push(f); return f; });
+  });
+  var SUMQ = MQ.map(function (m) { var f = { ch: "summary", key: m[0], label: m[1], text: m[2], field: "mqs-" + m[0], domId: "sum-" + m[0] }; MQFIELDS.push(f); return f; });
+  function answered(field) { return !!(responses[field] && responses[field].trim()); }
+  function mqAnswered() { return MQFIELDS.filter(function (q) { return answered(q.field); }).length; }
+  function answeredIn(c) { return c.questions.filter(function (q) { return answered(q.field); }).length; }
+  function totalAnswered() { return QUESTIONS.filter(function (q) { return answered(q.field); }).length; }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function strip(h) { return String(h).replace(/<sup class="v">(\d+)<\/sup>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); }
+  function img(src, w, h, alt, cls, eager) {
+    return '<img src="' + esc(src) + '" width="' + w + '" height="' + h + '" alt="' + esc(alt || "") + '"' +
+      (cls ? ' class="' + cls + '"' : "") + (eager ? "" : ' loading="lazy" decoding="async"') + ">";
+  }
+
+  /* ---------- chrome ---------- */
+  var chapgrid = document.getElementById("chapgrid");
+  var chapmenu = document.getElementById("chapmenu");
+  ["nav-deeper", "nav-summary"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { chapmenu.open = false; }); });
+  function renderChapGrid(current) {
+    chapgrid.innerHTML = CH.map(function (c) {
+      var a = answeredIn(c);
+      return '<a href="#est-' + c.num + '"' + (current === c.num ? ' aria-current="page"' : "") + (a ? ' class="done"' : "") +
+        ' title="Esther ' + c.num + (a ? " · " + a + " answered" : "") + '">' + c.num + "</a>";
+    }).join("");
+  }
+  function updateCount() { document.getElementById("resp-count").textContent = totalAnswered() + mqAnswered(); }
+  document.addEventListener("click", function (e) {
+    if (chapmenu.open && !chapmenu.contains(e.target)) chapmenu.open = false;
+  });
+  chapgrid.addEventListener("click", function () { chapmenu.open = false; });
+
+  /* ---------- search ---------- */
+  var SEARCH = [];
+  CH.forEach(function (c) {
+    var section = "";
+    c.blocks.forEach(function (b) {
+      if (b.type === "h2") { section = b.text; SEARCH.push({ ch: c.num, domId: b.domId, kind: "Heading", text: strip(b.text), section: section }); }
+      else if (b.type === "p") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Text", text: strip(b.html), section: section });
+      else if (b.type === "poem") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Text", text: strip(b.lines.join(" ")), section: section });
+      else if (b.type === "q") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Question " + b.id, text: strip(b.text), section: section });
+    });
+  });
+  SEARCH.forEach(function (s) { s.lower = s.text.toLowerCase(); });
+  var searchBtn = document.getElementById("search-btn");
+  var searchbar = document.getElementById("searchbar");
+  var searchInput = document.getElementById("search-input");
+  var resultsEl = document.getElementById("results");
+  var noteEl = document.getElementById("results-note");
+  searchBtn.addEventListener("click", function () {
+    var open = searchbar.hidden;
+    searchbar.hidden = !open;
+    searchBtn.setAttribute("aria-expanded", String(open));
+    if (open) searchInput.focus();
+  });
+  function snippet(text, q) {
+    var i = text.toLowerCase().indexOf(q);
+    var start = Math.max(0, i - 70), end = Math.min(text.length, i + q.length + 110);
+    var s = (start > 0 ? "…" : "") + esc(text.slice(start, i)) + "<b>" + esc(text.slice(i, i + q.length)) + "</b>" + esc(text.slice(i + q.length, end)) + (end < text.length ? "…" : "");
+    return s;
+  }
+  var searchTimer;
+  searchInput.addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 120);
+  });
+  searchInput.addEventListener("keydown", function (e) { if (e.key === "Escape") { searchbar.hidden = true; searchBtn.setAttribute("aria-expanded", "false"); searchBtn.focus(); } });
+  function runSearch() {
+    var q = searchInput.value.trim().toLowerCase();
+    if (q.length < 2) { resultsEl.innerHTML = ""; noteEl.textContent = q ? "Type at least two letters." : ""; return; }
+    var hits = SEARCH.filter(function (s) { return s.lower.indexOf(q) !== -1; });
+    var shown = hits.slice(0, 60);
+    resultsEl.innerHTML = shown.map(function (h, i) {
+      return '<li><button type="button" data-i="' + i + '"><span class="ref">Esther ' + h.ch + " · " + esc(h.kind) + (h.section && h.kind !== "Heading" ? " · " + esc(h.section) : "") + "</span>" + snippet(h.text, q) + "</button></li>";
+    }).join("");
+    noteEl.textContent = hits.length ? (hits.length > shown.length ? "Showing the first " + shown.length + " of " + hits.length + " matches." : hits.length + (hits.length === 1 ? " match." : " matches.")) : "No matches in Esther or the questions.";
+    resultsEl.onclick = function (e) {
+      var b = e.target.closest("button[data-i]"); if (!b) return;
+      var h = shown[+b.getAttribute("data-i")];
+      searchbar.hidden = true; searchBtn.setAttribute("aria-expanded", "false");
+      goTo(h.ch, h.domId);
+    };
+  }
+
+  /* ---------- navigation ---------- */
+  var pendingTarget = null;
+  function goTo(ch, domId) {
+    pendingTarget = domId;
+    var want = ch === "summary" ? "#summary" : "#est-" + ch;
+    if (location.hash === want) { scrollToTarget(); } else { location.hash = want; }
+  }
+  function scrollToTarget() {
+    if (!pendingTarget) return;
+    var el = document.getElementById(pendingTarget);
+    pendingTarget = null;
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });
+    var ta = el.querySelector && el.querySelector("textarea");
+    if (ta) ta.focus({ preventScroll: true });
+    try {
+      var soft = getComputedStyle(document.documentElement).getPropertyValue("--teal-soft").trim();
+      if (el.animate && soft && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ backgroundColor: soft }, { backgroundColor: "transparent" }], { duration: 1600 });
+    } catch (e) {}
+  }
+
+  function setNav(view) {
+    document.getElementById("nav-discussion").toggleAttribute("aria-current", false);
+    document.getElementById("nav-responses").toggleAttribute("aria-current", false);
+    if (view === "discussion") document.getElementById("nav-discussion").setAttribute("aria-current", "page");
+    if (view === "responses") document.getElementById("nav-responses").setAttribute("aria-current", "page");
+    ["deeper", "summary"].forEach(function (v) { var el = document.getElementById("nav-" + v); if (view === v) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); });
+  }
+
+  var visits = 0, currentChapter = 0, resume = false;
+  var backBtn = document.getElementById("back-btn");
+  backBtn.addEventListener("click", function () {
+    if (visits > 1) { visits -= 2; history.back(); } else { location.hash = "#home"; }
+  });
+  function route() {
+    var h = location.hash.replace(/^#/, "");
+    var m = /^est-(\d+)$/.exec(h);
+    visits++;
+    chapmenu.open = false;
+    hideBar();
+    currentChapter = 0;
+    backBtn.hidden = !(h && h !== "home");
+    if (m && +m[1] >= 1 && +m[1] <= CH.length) { currentChapter = +m[1]; renderChapter(+m[1]); setNav("chapter"); }
+    else if (h === "credits") { renderCredits(); setNav("credits"); renderChapGrid(0); document.title = "Photo credits · Visual Esther"; }
+    else if (h === "install") { renderInstall(); setNav("install"); renderChapGrid(0); document.title = "Install · Visual Esther"; }
+    else if (h === "responses") { renderResponses(); setNav("responses"); renderChapGrid(0); document.title = "My responses · Visual Esther"; }
+    else if (h === "summary") { renderSummary(); setNav("summary"); renderChapGrid(0); document.title = "Summary · Visual Esther"; }
+    else if (h === "deeper" || h === "deeper-resources") { if (h === "deeper-resources") pendingTarget = "dg-resources"; renderDeeper(); setNav("deeper"); renderChapGrid(0); document.title = "Going Deeper · Visual Esther"; }
+    else if (h === "discussion") { renderDiscussion(); setNav("discussion"); renderChapGrid(0); document.title = "Group discussion guide · Visual Esther"; }
+    else { renderHome(); setNav("home"); renderChapGrid(0); document.title = "Visual Esther"; }
+    updateCount();
+    if (pendingTarget) { requestAnimationFrame(scrollToTarget); }
+    else if (resume && currentChapter && prefs.pos && prefs.pos.ch === currentChapter) { window.scrollTo(0, prefs.pos.y); }
+    else { window.scrollTo(0, 0); }
+    resume = false;
+  }
+  // remember the reading position so "Continue" returns to the same place
+  var posTimer;
+  window.addEventListener("scroll", function () {
+    if (!currentChapter) return;
+    clearTimeout(posTimer);
+    posTimer = setTimeout(function () {
+      if (!currentChapter) return;
+      prefs.pos = { ch: currentChapter, y: Math.round(window.scrollY) };
+      writeJSON(PREF, prefs);
+    }, 400);
+  }, { passive: true });
+  window.addEventListener("hashchange", route);
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    var s = BOOK.stats;
+    var last = prefs.lastChapter;
+    var done = totalAnswered();
+    var cards = CH.map(function (c) {
+      var a = answeredIn(c);
+      var secs = c.sections.slice(0, 3).map(function (x) { return "<li>" + x.text + "</li>"; }).join("");
+      var more = c.sections.length > 3 ? '<li>+ ' + (c.sections.length - 3) + " more</li>" : "";
+      return '<a class="card" href="#est-' + c.num + '">' +
+        '<div class="card-img">' + img(c.hero.src, c.hero.w, c.hero.h, "") + '<div class="card-num">ESTHER <b>' + c.num + "</b></div></div>" +
+        '<div class="card-body"><ul>' + secs + more + "</ul>" +
+        '<div class="card-meta"><span class="pill' + (a ? " on" : "") + '">' + (a ? a + " of " : "") + c.questions.length + " questions" + (a ? " answered" : "") + "</span></div></div></a>";
+    }).join("");
+    var showInstall = IS_IOS && !STANDALONE && !IN_FRAME && !prefs.hideInstall;
+    main.innerHTML =
+      '<div class="wrap">' +
+      (showInstall ? '<div class="install-card" id="install-card"><div><strong>Put Visual Esther on your Home Screen</strong><p>In Safari, tap Share ' + SHARE_ICON + ', then <b>Add to Home Screen</b>. It opens like an app and works without an internet connection. <a href="#install">More help</a></p></div><button type="button" id="install-dismiss">Not now</button></div>' : "") +
+      '<section class="cover">' +
+        img(BOOK.cover.src, BOOK.cover.w, BOOK.cover.h, BOOK.coverAlt, "cover-img", true) +
+        "<div>" +
+          '<p class="eyebrow">A visual journey through Esther</p>' +
+          "<h1>Visual Esther</h1>" +
+          '<p class="lede">Esther in the World English Bible, paired with photographs and questions that link life and Scripture.</p>' +
+          '<ul class="stats"><li><strong>' + s.chapters + "</strong>chapters</li><li><strong>" + s.photos + "</strong>photographs</li><li><strong>" + s.questions + "</strong>reflection questions</li></ul>" +
+          '<div class="actions">' +
+            (last && (last > 1 || (prefs.pos && prefs.pos.y > 400)) ? '<a class="btn" id="continue-btn" href="#est-' + last + '">Continue with Esther ' + last + "</a>" + (last > 1 ? '<a class="btn ghost" href="#est-1">Start at Esther 1</a>' : "") : '<a class="btn" href="#est-1">Begin reading Esther 1</a>') +
+            '<a class="btn ghost" href="#discussion">Group discussion guide</a>' +
+          "</div>" +
+          '<p class="progress-line">' + (done ? "You have answered " + done + " of " + s.questions + " questions. Your responses stay on this device." : "Write your responses under each question as you read. They stay on this device.") + "</p>" +
+        "</div>" +
+      "</section>" +
+      '<section class="welcome" aria-labelledby="welcome-h">' +
+        '<div><h2 id="welcome-h">Welcome to Visual Esther</h2>' + BOOK.welcome.map(function (p, i) { return "<p>" + p.replace("Going Deeper", '<a href="#deeper">Going Deeper</a>').replace("The Summary", 'The <a href="#summary">Summary</a>') + "</p>" + (i === BOOK.master.after ? mqWelcome() : ""); }).join("") + "</div>" +
+        '<div class="strips">' + BOOK.strips.map(function (x) { return img(x.src, x.w, x.h, ""); }).join("") + "</div>" +
+      "</section>" +
+      '<section class="chapters" aria-labelledby="chapters-h">' +
+        '<div class="section-head"><h2 id="chapters-h">The chapters</h2><p>Each chapter opens with a photograph, then sets the text beside images and questions.</p></div>' +
+        '<div class="cards">' + cards + summaryCard() + deeperCard() + "</div>" +
+      "</section>" +
+      '<section class="feature">' +
+        '<a class="tile" href="#discussion"><h3>Ideas for group discussions</h3><p>Ten kinds of image-based questions to help you lead a group or craft your own.</p></a>' +
+        '<a class="tile" href="#responses"><h3>My responses</h3><p>Everything you have written, gathered by chapter. Copy it all in one step.</p></a>' +
+      "</section>" +
+      '<section class="about" aria-labelledby="about-h">' +
+        "<div>" +
+          '<h2 id="about-h">About Visual Esther</h2><h3>Scripture, photographs and credits</h3>' +
+          "<p>Visual Esther follows the pattern of each book within the Visual Bible Project: the full text of a book of the Bible set beside photographs and questions that link life and Scripture.</p>" +
+          '<p>Scripture is from the World English Bible (WEB), a public-domain modern English translation. Section headings and reflection questions were written for Visual Esther.</p>' +
+          '<p>Photographs are from <a href="https://pixabay.com">Pixabay</a>, used under the Pixabay Content License. <a href="#credits">See the photo credits</a>.</p>' +
+          '<p>Prepared by Ralph C. Ennis, <a href="https://www.ralphennis.com">www.ralphennis.com</a>, using artificial intelligence.</p>' +
+          '<div class="ai-note"><h3>AI Disclaimer</h3>' +
+          "<p>Artificial intelligence can increase efficiency and provide useful expertise, but it is not fully reliable. Do not trust it uncritically. Like a frog in slowly heating water, users can gradually accept AI outputs without noticing growing errors, dependence, deception or manipulation.</p>" +
+          "<p>When using AI with Biblical resources, be especially careful. AI can misinterpret Scripture or introduce subtle inaccuracies. Always check its results against the Bible itself and maintain your own discernment. AI is only a tool; responsibility for discerning truth remains with the user.</p>" +
+          '<p class="verse-quote">“But solid food is for those who are full grown, who by reason of use have their senses exercised to discern good and evil.” — Hebrews 5:14 (WEB)</p></div>' +
+        "</div>" +
+        '<div class="about-imgs">' + BOOK.strips.map(function (x) { return img(x.src, x.w, x.h, ""); }).join("") + "</div>" +
+      "</section>" +
+      "</div>";
+  }
+
+  /* ---------- master questions ---------- */
+  function mqBlock(f, kind) {
+    var tid = "r-" + f.field;
+    return '<section class="q mq-q" id="' + f.domId + '" aria-labelledby="' + tid + '-label">' +
+      '<p class="q-num" id="' + tid + '-label">' + kind + " · " + f.label + "</p>" +
+      '<p class="q-text"><b>' + f.label + ":</b> " + f.text + "</p>" +
+      '<label class="sr-only" for="' + tid + '">Your response to the ' + f.label.toLowerCase() + " Master Question</label>" +
+      '<textarea id="' + tid + '" data-field="' + f.field + '" placeholder="Write your response…" rows="4">' + esc(responses[f.field] || "") + "</textarea>" +
+      '<p class="q-status" aria-live="polite"></p></section>';
+  }
+  function mqWelcome() {
+    var mw = BOOK.master;
+    return '<div class="mq-box" id="master-questions"><h3>Master Questions</h3><p>' + mw.welcome.replace(/^Master Questions\. /, "").replace("the Summary", 'the <a href="#summary">Summary</a>') + "</p>" +
+      '<ul class="mq-list">' + MQ.map(function (m) { return "<li><b>" + m[1] + ":</b> " + m[2] + "</li>"; }).join("") + "</ul></div>";
+  }
+  function bindSave(onSaved) {
+    main.querySelectorAll(".q textarea").forEach(function (ta) {
+      autosize(ta);
+      var timer;
+      ta.addEventListener("input", function () {
+        autosize(ta);
+        var status = ta.parentNode.querySelector(".q-status");
+        status.textContent = "Saving…";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var v = ta.value;
+          if (v.trim()) responses[ta.getAttribute("data-field")] = v; else delete responses[ta.getAttribute("data-field")];
+          var ok = writeJSON(KEY, responses);
+          status.textContent = ok ? "Saved in this browser" : "Not saved: this browser blocks storage. Copy your text before leaving.";
+          if (onSaved) onSaved();
+          updateCount();
+        }, 450);
+      });
+    });
+  }
+
+  /* ---------- chapter ---------- */
+  var observer = null;
+  function renderChapter(n) {
+    var c = CH[n - 1];
+    prefs.lastChapter = n; writeJSON(PREF, prefs);
+    document.title = "Esther " + n + " · Visual Esther";
+    renderChapGrid(n);
+    var html = [];
+    c.blocks.forEach(function (b) {
+      if (b.type === "h2") html.push('<h2 id="' + b.domId + '">' + b.text + "</h2>");
+      else if (b.type === "p") html.push('<p id="' + b.domId + '">' + b.html + "</p>");
+      else if (b.type === "poem") html.push('<div class="poem" id="' + b.domId + '">' + b.lines.map(function (l) { return '<span class="l">' + l + "</span>"; }).join("") + "</div>");
+      else if (b.type === "img") html.push('<figure class="photo' + (b.h > b.w * 1.15 ? " portrait" : "") + '" id="' + b.domId + '">' + img(b.src, b.w, b.h, b.alt || "") + "</figure>");
+      else if (b.type === "q") {
+        var tid = "r-" + b.field;
+        html.push('<section class="q" id="' + b.domId + '" aria-labelledby="' + tid + '-label">' +
+          '<p class="q-num" id="' + tid + '-label">Reflect ' + esc(b.id) + "</p>" +
+          '<p class="q-text">' + b.text + "</p>" +
+          '<label class="sr-only" for="' + tid + '">Your response to question ' + esc(b.id) + "</label>" +
+          '<textarea id="' + tid + '" data-field="' + b.field + '" placeholder="Write your response…" rows="3">' + esc(responses[b.field] || "") + "</textarea>" +
+          '<p class="q-status" aria-live="polite"></p></section>');
+      }
+    });
+    html.push('<h2 class="mq" id="c' + n + '-mq">Master Questions</h2><p class="mq-lead">' + BOOK.master.chapter.replace("{n}", n) + "</p>" +
+      c.mq.map(function (f) { return mqBlock(f, "Master Question"); }).join(""));
+    var secList = c.sections.map(function (s) { return '<li><button type="button" data-target="' + s.id + '">' + s.text + "</button></li>"; }).join("") +
+      '<li><button type="button" data-target="c' + n + '-mq">Master Questions</button></li>';
+    var a = answeredIn(c);
+    var prev = n > 1 ? CH[n - 2] : null, next = n < CH.length ? CH[n] : null;
+    var pager = '<nav class="pager" aria-label="Chapters">' +
+      (prev ? '<a class="prev" href="#est-' + prev.num + '"><small>← Previous</small><strong>Esther ' + prev.num + "</strong></a>" : "") +
+      (next ? '<a class="next" href="#est-' + next.num + '"><small>Next →</small><strong>Esther ' + next.num + "</strong></a>" : '<a class="next" href="#summary"><small>You have finished Esther · Next →</small><strong>Summary</strong></a>') +
+      "</nav>";
+    main.innerHTML =
+      '<div class="wrap">' +
+      '<figure class="hero">' + img(c.hero.src, c.hero.w, c.hero.h, c.hero.alt || ("Opening photograph for Esther " + n), "", true) +
+        '<figcaption class="band"><span class="band-title"><span class="lk">ESTHER</span><span class="num">' + n + "</span></span>" +
+        '<span class="meta">' + c.sections.length + (c.sections.length === 1 ? " section" : " sections") + "<br>" + c.questions.length + " reflection questions</span></figcaption></figure>" +
+      '<div class="chapter-grid">' +
+        '<aside class="guide" aria-label="In this chapter">' +
+          "<h2>In Esther " + n + "</h2><ol id=\"guide-list\">" + secList + "</ol>" +
+          '<p class="tally" id="tally">' + a + " of " + c.questions.length + " questions answered</p>" +
+          (store ? "" : '<p class="tally">This browser is not saving responses. Copy them from My responses before you leave.</p>') +
+          "<h2>Highlights</h2><div class=\"hl-tools\"></div>" +
+          studyLinks(n, false) +
+        "</aside>" +
+        '<article class="reader" aria-label="Esther ' + n + '">' +
+          '<details class="guide-mobile"><summary>In Esther ' + n + " · " + c.sections.length + (c.sections.length === 1 ? " section" : " sections") + "</summary><ol>" + secList + '</ol><div class="hl-tools"></div>' + studyLinks(n, true) + '</details>' +
+          '<aside class="prayer" aria-label="Prayer before reading Esther ' + n + '"><p class="prayer-label">A prayer before reading</p><p class="prayer-text">' + c.prayer + "</p></aside>" +
+          html.join("") +
+          pager +
+        "</article>" +
+      "</div></div>";
+
+    main.querySelectorAll("button[data-target]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var el = document.getElementById(b.getAttribute("data-target"));
+        if (el) el.scrollIntoView({ block: "start" });
+        var d = main.querySelector(".guide-mobile"); if (d) d.open = false;
+      });
+    });
+    main.querySelectorAll(".q textarea").forEach(function (ta) {
+      autosize(ta);
+      var timer;
+      ta.addEventListener("input", function () {
+        autosize(ta);
+        var status = ta.parentNode.querySelector(".q-status");
+        status.textContent = "Saving…";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var v = ta.value;
+          if (v.trim()) responses[ta.getAttribute("data-field")] = v; else delete responses[ta.getAttribute("data-field")];
+          var ok = writeJSON(KEY, responses);
+          status.textContent = ok ? "Saved in this browser" : "Not saved: this browser blocks storage. Copy your text before leaving.";
+          document.getElementById("tally").textContent = answeredIn(c) + " of " + c.questions.length + " questions answered";
+          updateCount(); renderChapGrid(n);
+        }, 450);
+      });
+    });
+    // highlight current section in guide
+    if (observer) observer.disconnect();
+    if ("IntersectionObserver" in window) {
+      var buttons = main.querySelectorAll(".guide button[data-target]");
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            buttons.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-target") === en.target.id); });
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px" });
+      main.querySelectorAll(".reader h2").forEach(function (h) { observer.observe(h); });
+    }
+    applyHL();
+    maybeHlTip();
+  }
+  // links below Highlights: Blue Letter Bible (ESV) at verse 1 of this chapter, and Going Deeper's free resources
+  function studyLinks(n, mobile) {
+    var h = mobile ? "h3" : "h2";
+    return '<div class="study-links"><' + h + '>Study further</' + h + '><ul>' +
+      '<li><a href="https://www.blueletterbible.org/esv/est/' + n + '/1/" target="_blank" rel="noopener">Esther ' + n + ':1 in the ESV<small>Blue Letter Bible ↗</small></a></li>' +
+      '<li><a href="#deeper-resources">Free resources online<small>Going Deeper</small></a></li>' +
+      "</ul></div>";
+  }
+  function autosize(ta) {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(96, ta.scrollHeight + 2) + "px";
+  }
+
+  /* ---------- responses ---------- */
+  function responsesText() {
+    var lines = ["Visual Esther · My responses", ""];
+    CH.forEach(function (c) {
+      var qs = c.questions.filter(function (q) { return answered(q.field); });
+      var ms = c.mq.filter(function (f) { return answered(f.field); });
+      if (!qs.length && !ms.length) return;
+      lines.push("ESTHER " + c.num);
+      qs.forEach(function (q) {
+        lines.push(q.id + "  " + strip(q.text));
+        lines.push(responses[q.field].trim());
+        lines.push("");
+      });
+      ms.forEach(function (f) {
+        lines.push("Master Question · " + f.label + "  " + strip(f.text));
+        lines.push(responses[f.field].trim());
+        lines.push("");
+      });
+    });
+    var ss = SUMQ.filter(function (f) { return answered(f.field); });
+    if (ss.length) {
+      lines.push("SUMMARY");
+      ss.forEach(function (f) {
+        lines.push("Master Question · " + f.label + "  " + strip(f.text));
+        lines.push(responses[f.field].trim());
+        lines.push("");
+      });
+    }
+    return lines.join("\n");
+  }
+  function renderResponses() {
+    var done = totalAnswered();
+    var mqHTML = function (f) {
+      return '<div class="answer"><p class="q-num">' + (f.ch === "summary" ? "Summary" : "Master Question") + " · " + f.label + '</p><p class="q-text">' + f.text + '</p><p class="text">' + esc(responses[f.field].trim()) + '</p>' +
+        '<button type="button" class="link" data-ch="' + f.ch + '" data-target="' + f.domId + '">Edit in ' + (f.ch === "summary" ? "the Summary" : "Esther " + f.ch) + "</button></div>";
+    };
+    var groups = CH.map(function (c) {
+      var qs = c.questions.filter(function (q) { return answered(q.field); });
+      var ms = c.mq.filter(function (f) { return answered(f.field); });
+      if (!qs.length && !ms.length) return "";
+      return '<section class="group"><h2>Esther ' + c.num + ' <a href="#est-' + c.num + '">Open chapter</a></h2>' +
+        qs.map(function (q) {
+          return '<div class="answer"><p class="q-num">Reflect ' + esc(q.id) + '</p><p class="q-text">' + q.text + '</p><p class="text">' + esc(responses[q.field].trim()) + '</p>' +
+            '<button type="button" class="link" data-ch="' + q.ch + '" data-target="' + q.domId + '">Edit in Esther ' + q.ch + "</button></div>";
+        }).join("") + ms.map(mqHTML).join("") + "</section>";
+    }).join("");
+    var ss = SUMQ.filter(function (f) { return answered(f.field); });
+    if (ss.length) groups += '<section class="group"><h2>Summary <a href="#summary">Open Summary</a></h2>' + ss.map(mqHTML).join("") + "</section>";
+    var mdone = mqAnswered();
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Esther</p><h1>My responses</h1>' +
+      '<p class="lede">' + (done ? "You have answered " + done + " of " + BOOK.stats.questions + " questions. " : "") + (mdone ? "You have written " + mdone + " Master Question response" + (mdone === 1 ? "" : "s") + ". " : "") + "Responses and highlights are kept on this device only. Copy or share your responses to keep a record or move them elsewhere.</p>" +
+      '<div class="toolbar"><button class="btn" type="button" id="copy-all"' + (done || mdone ? "" : " disabled") + '>Copy all responses</button>' +
+      (canShare() ? '<button class="btn ghost" type="button" id="share-all"' + (done || mdone ? "" : " disabled") + ">Share…</button>" : "") +
+      '<span class="note" id="copy-note" aria-live="polite"></span></div>' +
+      '<div class="copybox" id="copybox" hidden><label for="copytext" class="results-note">Select all of this text and copy it:</label><textarea id="copytext" readonly></textarea></div>' +
+      (groups || '<p class="empty">No responses yet. Open a chapter, read, and write under any question that speaks to you.</p>') +
+      hlReviewHTML() +
+      "</div>";
+    main.querySelectorAll("button[data-target]").forEach(function (b) {
+      b.addEventListener("click", function () { var ch = b.getAttribute("data-ch"); goTo(ch === "summary" ? ch : +ch, b.getAttribute("data-target")); });
+    });
+    var shareBtn = document.getElementById("share-all");
+    if (shareBtn) shareBtn.addEventListener("click", function () {
+      try {
+        navigator.share({ title: "Visual Esther · My responses", text: responsesText() }).catch(function () {});
+      } catch (e) {}
+    });
+    var copyBtn = document.getElementById("copy-all");
+    copyBtn.addEventListener("click", function () {
+      var text = responsesText();
+      var note = document.getElementById("copy-note");
+      function fallback() {
+        var box = document.getElementById("copybox"); box.hidden = false;
+        var ta = document.getElementById("copytext"); ta.value = text; ta.focus(); ta.select();
+        note.textContent = "Your browser blocked copying, so the text is shown below.";
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { note.textContent = "Copied " + (totalAnswered() + mqAnswered()) + " responses."; }, fallback);
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+
+  /* ---------- discussion ---------- */
+  function renderDiscussion() {
+    var d = BOOK.discussion;
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Ideas for group discussions</p><h1>Asking image-based questions</h1>' +
+      '<p class="lede">' + esc(d.intro) + "</p>" +
+      '<ol class="types">' + d.types.map(function (t) {
+        return "<li><h2>" + esc(t[0]) + (t[1] ? " <span>(" + esc(t[1]) + ")</span>" : "") + "</h2><ol>" +
+          t[2].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></li>";
+      }).join("") + "</ol>" +
+      '<nav class="pager" aria-label="Continue"><a href="#est-1"><small>Read</small><strong>Esther 1</strong></a><a class="next" href="#responses"><small>Review</small><strong>My responses</strong></a></nav>' +
+      "</div>";
+  }
+
+  function canShare() { return !IN_FRAME && !!navigator.share; }
+
+  /* ---------- summary ---------- */
+  function summaryCard() {
+    var sm = BOOK.summary, a = SUMQ.filter(function (f) { return answered(f.field); }).length;
+    return '<a class="card summary-card" href="#summary">' +
+      '<div class="card-img">' + (sm.img ? img(sm.img.src, sm.img.w, sm.img.h, "") : '<div class="card-art" aria-hidden="true"><span class="big">Head · Heart · Action</span><span>The whole book in review</span></div>') + '<div class="card-num">SUMMARY</div></div>' +
+      '<div class="card-body"><ul><li>The Master Questions for all of Esther</li><li>Head: the first readers</li><li>Heart: who God is</li><li>Action: what to carry forward</li></ul>' +
+      '<div class="card-meta"><span class="pill' + (a ? " on" : "") + '">' + (a ? a + " of 3 answered" : "After Esther 10") + "</span></div></div></a>";
+  }
+  function renderSummary() {
+    var sm = BOOK.summary;
+    var label = {}; MQ.forEach(function (m) { label[m[0]] = m; });
+    var name = { head: "Head", heart: "Heart", action: "Action" };
+    var toc = sm.parts.map(function (p) { return '<button type="button" data-target="sm-' + p[0] + '">' + name[p[0]] + "</button>"; }).join("") +
+      '<button type="button" data-target="sm-respond">Your responses</button>';
+    var parts = sm.parts.map(function (p) {
+      var m = label[p[0]];
+      return '<section class="sm-part" id="sm-' + p[0] + '"><h2>' + name[p[0]] + "</h2>" +
+        '<p class="sm-q"><b>' + m[1] + ":</b> " + m[2] + "</p>" +
+        "<p>" + p[1] + '</p><ul class="dg-list">' + p[2].map(function (it) { return "<li><strong>" + it[0] + "</strong>" + it[1] + "</li>"; }).join("") + "</ul>" +
+        (p[3] ? '<p class="sm-close">' + p[3] + "</p>" : "") + "</section>";
+    }).join("");
+    main.innerHTML =
+      '<div class="page summary">' +
+      (sm.img ? '<figure class="deeper-hero">' + img(sm.img.src, sm.img.w, sm.img.h, sm.img.alt, "", true) + "</figure>" : '<div class="text-hero" aria-hidden="true"><span>Head</span><span>Heart</span><span>Action</span></div>') +
+      '<p class="eyebrow">After Esther 10</p><h1>Summary</h1>' +
+      '<p class="lede">' + sm.intro + "</p>" +
+      '<nav class="deeper-toc" aria-label="Summary sections">' + toc + "</nav>" +
+      parts +
+      '<section class="sm-respond" id="sm-respond"><h2>Your responses</h2><p>' + sm.respond + "</p>" +
+        SUMQ.map(function (f) { return mqBlock(f, "Summary"); }).join("") + "</section>" +
+      '<nav class="pager" aria-label="Continue"><a href="#est-10"><small>← Back to</small><strong>Esther 10</strong></a><a class="next" href="#deeper"><small>Next →</small><strong>Going Deeper</strong></a></nav>' +
+      "</div>";
+    main.querySelector(".deeper-toc").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-target]");
+      if (!b) return;
+      var el = document.getElementById(b.getAttribute("data-target"));
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+    bindSave(null);
+  }
+
+  /* ---------- going deeper ---------- */
+  var DG_COLORS = ["#0F6B6F", "#7A5C99", "#C8963E", "#5B8E7D", "#B5553C", "#3E7CB1", "#2F4858", "#8A9A5B", "#9C4F6E", "#6B6F2F"];
+  function deeperCard() {
+    var dp = BOOK.deeper;
+    return '<a class="card deeper-card" href="#deeper">' +
+      '<div class="card-img">' + (dp.img ? img(dp.img.src, dp.img.w, dp.img.h, "") : '<div class="card-art" aria-hidden="true"><span class="big">Study guide</span><span>Overview · History · Chart · Themes · Resources</span></div>') + '<div class="card-num">GOING DEEPER</div></div>' +
+      '<div class="card-body"><ul><li>A short study guide to Esther</li>' +
+      dp.sections.map(function (s) { return "<li>" + s[1] + "</li>"; }).join("") + "</ul>" +
+      '<div class="card-meta"><span class="pill">After Esther 10</span></div></div></a>';
+  }
+  function renderDeeper() {
+    var dp = BOOK.deeper;
+    var toc = dp.sections.map(function (s) { return '<button type="button" data-target="dg-' + s[0] + '">' + s[1] + "</button>"; }).join("");
+    var title = {}; dp.sections.forEach(function (s) { title[s[0]] = s[1]; });
+    var facts = dp.overview.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("");
+    var hist = dp.history.map(function (f) { return "<li><strong>" + f[0] + "</strong>" + f[1] + "</li>"; }).join("");
+    var bar = dp.chart.map(function (r, i) {
+      return '<a href="#est-' + r[2] + '" style="flex:' + r[3] + ";background:" + DG_COLORS[i] + '" title="' + r[0] + ", " + r[1] + '" aria-label="' + r[0] + ", " + r[1] + '"></a>';
+    }).join("");
+    var rows = dp.chart.map(function (r, i) {
+      return '<tr><td class="sec"><span class="dg-sw" style="background:' + DG_COLORS[i] + '"></span>' + r[0] + "</td>" +
+        '<td class="chs" data-l="' + dp.refWord + '"><a href="#est-' + r[2] + '">' + r[1] + "</a></td><td>" + r[4] + '<span class="kv">' + r[5] + " " + r[6] + "</span></td></tr>";
+    }).join("");
+    var rhead = "<tr>" + dp.roundsHead.map(function (h, i) { return "<th" + (dp.roundsEmph.indexOf(i) >= 0 ? ' class="job"' : "") + ">" + h + "</th>"; }).join("") + "</tr>";
+    var rrows = dp.rounds.map(function (r) {
+      return "<tr>" + r.map(function (c, i) {
+        if (i === 0) return "<td>" + c + "</td>";
+        var first = parseInt(c, 10);
+        return "<td" + (dp.roundsEmph.indexOf(i) >= 0 ? ' class="job"' : "") + ">" + (first ? '<a href="#est-' + first + '">' + c + "</a>" : c) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var themes = dp.themes.map(function (f) { return "<div><h4>" + f[0] + "</h4><p>" + f[1] + "</p></div>"; }).join("");
+    var journey = dp.emotions.map(function (e, i) {
+      return (i ? '<li class="arr" aria-hidden="true">→</li>' : "") + "<li>" + e[0] + "<span>" + e[1] + "</span></li>";
+    }).join("");
+    var res = dp.resources.map(function (r) {
+      var host = r[1].replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      return '<li><a href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] + "</a><p>" + r[2] + "</p><small>" + host + "</small></li>";
+    }).join("");
+    main.innerHTML =
+      '<div class="page deeper">' +
+      (dp.img ? '<figure class="deeper-hero">' + img(dp.img.src, dp.img.w, dp.img.h, dp.img.alt, "", true) + "</figure>" : '<div class="text-hero" aria-hidden="true">' + dp.sections.map(function (s) { return "<span>" + s[1] + "</span>"; }).join("") + "</div>") +
+      '<p class="eyebrow">After Esther 10</p><h1>Going Deeper</h1>' +
+      '<p class="lede">' + dp.intro + "</p>" +
+      '<nav class="deeper-toc" aria-label="Going Deeper sections">' + toc + "</nav>" +
+      '<section class="dg" id="dg-overview"><h2>' + title.overview + "</h2><p>" + dp.overviewLead + '</p><dl class="dg-facts">' + facts + "</dl></section>" +
+      '<section class="dg" id="dg-history"><h2>' + title.history + '</h2><ul class="dg-list">' + hist + "</ul></section>" +
+      '<section class="dg" id="dg-chart"><h2>' + title.chart + "</h2>" +
+        "<p>" + dp.chartLead + "</p>" +
+        '<div class="dg-bar" role="group" aria-label="' + dp.chartLabel + '">' + bar + "</div>" +
+        '<div class="dg-scale" aria-hidden="true">' + dp.ticks.map(function (k, i) { return '<span style="left:' + k[1] + '%">' + k[0] + "</span>"; }).join("") + "</div>" +
+        '<table class="dg-table"><thead><tr><th>Section</th><th>' + dp.refHead + '</th><th>What happens · key verse</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+        "<h3>" + dp.roundsTitle + "</h3>" +
+        '<table class="dg-rounds"><thead>' + rhead + "</thead><tbody>" + rrows + "</tbody></table>" +
+        '<p class="dg-note">' + dp.roundsNote + "</p></section>" +
+      '<section class="dg" id="dg-themes"><h2>' + title.themes + '</h2><h3>Themes</h3><div class="dg-themes">' + themes + "</div>" +
+        '<h3>' + dp.emotionsTitle + '</h3><p>' + dp.emotionsLead + '</p><ol class="dg-journey">' + journey + "</ol></section>" +
+      '<section class="dg" id="dg-resources"><h2>' + title.resources + "</h2><p>" + dp.resourcesLead + '</p><ul class="dg-res">' + res + "</ul></section>" +
+      '<nav class="pager" aria-label="Continue"><a href="#summary"><small>← Back to</small><strong>Summary</strong></a><a class="next" href="#responses"><small>Review</small><strong>My responses</strong></a></nav>' +
+      "</div>";
+    main.querySelector(".deeper-toc").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-target]");
+      if (!b) return;
+      var el = document.getElementById(b.getAttribute("data-target"));
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  }
+
+  /* ---------- photo credits ---------- */
+  function renderCredits() {
+    var rows = BOOK.credits.map(function (c) {
+      return "<li><strong>" + esc(c.where) + "</strong>: " + esc(c.desc) + " · " +
+        '<a href="' + esc(c.page) + '">View on Pixabay</a></li>';
+    }).join("");
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Esther</p><h1>Photo credits</h1>' +
+      '<p class="lede">All photographs come from <a href="https://pixabay.com">Pixabay</a> and are used under the Pixabay Content License. Attribution is not required, but we gladly thank the photographers.</p>' +
+      '<ul class="notes credits">' + rows + "</ul>" +
+      '<nav class="pager" aria-label="Continue"><a href="#home"><small>Back to</small><strong>Home</strong></a><a class="next" href="#est-1"><small>Start reading</small><strong>Esther 1</strong></a></nav>' +
+      "</div>";
+  }
+
+  /* ---------- install ---------- */
+  function renderInstall() {
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Esther app</p><h1>Install Visual Esther on your phone</h1>' +
+      '<p class="lede">' + (STANDALONE ? "You are using the installed app. Everything below is for setting it up on another device." : "Visual Esther installs from this web page. It gets its own icon, opens full screen, and works without an internet connection once installed.") + "</p>" +
+      '<h2 class="sub">iPhone or iPad</h2>' +
+      '<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the Share button ' + SHARE_ICON + " at the bottom of the screen (at the top on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Visual Esther now sits on your Home Screen with its own icon.</li></ol>" +
+      '<h2 class="sub">Android phone</h2>' +
+      '<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' +
+      '<h2 class="sub">Good to know</h2>' +
+      '<ul class="notes"><li>Open the app once while connected so it can store all ' + CH.length + ' chapters and ' + BOOK.stats.photos + " photographs. After that it works offline.</li>" +
+      "<li>Your responses and highlights are saved on the device where you make them. The installed app keeps its own, separate from Safari.</li>" +
+      "<li>Removing the app from your Home Screen also deletes its saved responses and highlights. Copy or share your responses from <a href=\"#responses\">My responses</a> first.</li></ul>" +
+      '<nav class="pager" aria-label="Continue"><a href="#home"><small>Back to</small><strong>Home</strong></a><a class="next" href="#est-1"><small>Start reading</small><strong>Esther 1</strong></a></nav>' +
+      "</div>";
+  }
+
+  /* ---------- highlights ---------- */
+  var HLKEY = "visual-esther.highlights.v1";
+  var HL = (function () { var d = readJSON(HLKEY); return Array.isArray(d.list) ? d.list : []; })();
+  var COLOR_NAME = { green: "light green", blue: "light blue" };
+  function saveHL() { return writeJSON(HLKEY, { list: HL }); }
+  function hlFor(n) { return HL.filter(function (h) { return h.ch === n; }); }
+  function findHL(id) { for (var i = 0; i < HL.length; i++) if (HL[i].id === id) return HL[i]; return null; }
+  function hlBlocks() { return Array.prototype.slice.call(main.querySelectorAll(".reader > p[id], .reader > .poem[id]")); }
+  function prefixLen(block, node, off) {
+    var r = document.createRange();
+    r.setStart(block, 0);
+    try { r.setEnd(node, off); } catch (e) { return 0; }
+    return r.toString().length;
+  }
+  // readable text of block[s, e) without verse numbers
+  function cleanText(block, s, e) {
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null), pos = 0, out = "", n, lastLine = null;
+    while ((n = w.nextNode())) {
+      var a = pos, b = pos + n.data.length; pos = b;
+      if (b <= s || a >= e) continue;
+      var line = n.parentNode.closest ? n.parentNode.closest(".l") : null;
+      if (line !== lastLine) { out += " "; lastLine = line; }
+      var piece = n.data.slice(Math.max(s, a) - a, Math.min(e, b) - a);
+      out += (n.parentNode.closest && n.parentNode.closest("sup.v")) ? " " : piece;
+    }
+    return out.replace(/\s+/g, " ").trim();
+  }
+  function part(block, s, e) { return { b: block.id, s: s, e: e, x: block.textContent.slice(s, e) }; }
+  // the current selection, cut into one piece per paragraph or poem
+  function selectionParts() {
+    if (!currentChapter) return null;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    var r = sel.getRangeAt(0), parts = [];
+    hlBlocks().forEach(function (b) {
+      if (!r.intersectsNode(b)) return;
+      var t = b.textContent;
+      var s = b.contains(r.startContainer) ? prefixLen(b, r.startContainer, r.startOffset) : 0;
+      var e = b.contains(r.endContainer) ? prefixLen(b, r.endContainer, r.endOffset) : t.length;
+      while (s < e && /\s/.test(t.charAt(s))) s++;
+      while (e > s && /\s/.test(t.charAt(e - 1))) e--;
+      if (e > s) parts.push(part(b, s, e));
+    });
+    return parts.length ? parts : null;
+  }
+  function unwrapHL(root) {
+    root.querySelectorAll("mark.hl").forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function wrapRange(block, s, e, h) {
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null), nodes = [], n, pos = 0;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var a = pos, b = pos + node.data.length; pos = b;
+      if (b <= s || a >= e) return;
+      var from = Math.max(s, a) - a, to = Math.min(e, b) - a, mid = node;
+      if (from > 0) mid = node.splitText(from);
+      if (to - from < mid.data.length) mid.splitText(to - from);
+      var m = document.createElement("mark");
+      m.className = "hl"; m.setAttribute("data-hl", h.id); m.setAttribute("data-c", h.color);
+      mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+    });
+  }
+  function applyHL() {
+    var reader = main.querySelector(".reader");
+    if (!reader || !currentChapter) return;
+    unwrapHL(reader);
+    hlFor(currentChapter).forEach(function (h) {
+      h.parts.forEach(function (p) {
+        var b = document.getElementById(p.b);
+        if (!b || !reader.contains(b)) return;
+        var t = b.textContent, s = p.s, e = p.e;
+        if (t.slice(s, e) !== p.x) { var i = t.indexOf(p.x); if (i < 0 || !p.x) return; s = i; e = i + p.x.length; }
+        wrapRange(b, s, e, h);
+      });
+    });
+    renderHlTools();
+  }
+  // take the given ranges out of any existing highlights in this chapter
+  function cutOut(parts) {
+    var changed = false;
+    HL.forEach(function (h) {
+      if (h.ch !== currentChapter) return;
+      var out = [], hit = false;
+      h.parts.forEach(function (p) {
+        var q = null;
+        parts.forEach(function (x) { if (x.b === p.b && x.s < p.e && x.e > p.s) q = x; });
+        if (!q) { out.push(p); return; }
+        changed = hit = true;
+        var b = document.getElementById(p.b);
+        if (!b) return;
+        if (p.s < q.s) out.push(part(b, p.s, q.s));
+        if (p.e > q.e) out.push(part(b, q.e, p.e));
+      });
+      h.parts = out.filter(function (p) { return p.x.trim(); });
+      if (hit) h.txt = h.parts.map(function (p) { var b = document.getElementById(p.b); return b ? cleanText(b, p.s, p.e) : ""; }).join(" ");
+    });
+    HL = HL.filter(function (h) { return h.parts.length; });
+    return changed;
+  }
+  function overlapsAny(parts) {
+    return hlFor(currentChapter).some(function (h) {
+      return h.parts.some(function (p) { return parts.some(function (x) { return x.b === p.b && x.s < p.e && x.e > p.s; }); });
+    });
+  }
+  function addHL(parts, color) {
+    cutOut(parts);
+    HL.push({
+      id: "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ch: currentChapter, color: color, parts: parts, t: Date.now(),
+      txt: parts.map(function (p) { return cleanText(document.getElementById(p.b), p.s, p.e); }).join(" ")
+    });
+    saveHL(); applyHL();
+  }
+  function refreshView() {
+    if (currentChapter) applyHL();
+    else if (location.hash === "#responses") renderResponses();
+  }
+  function removeHL(list, message) {
+    if (!list.length) return;
+    var gone = list.slice();
+    HL = HL.filter(function (h) { return gone.indexOf(h) === -1; });
+    saveHL(); refreshView();
+    showToast(message, "Undo", function () { HL = HL.concat(gone); saveHL(); refreshView(); }, 7000);
+  }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function renderHlTools() {
+    var els = main.querySelectorAll(".hl-tools");
+    if (!els.length) return;
+    var here = hlFor(currentChapter).length, all = HL.length;
+    var html =
+      (all ? '<p class="hl-count">' + plural(here, "highlight") + " in Esther " + currentChapter + (all !== here ? " · " + all + " in all" : "") + "</p>" +
+        "<p>" + (here ? '<button type="button" class="linkbtn" data-hl-clear="chapter">Clear this chapter</button>' : "") +
+        '<button type="button" class="linkbtn" data-hl-clear="all">Clear all highlights</button></p>' : "") +
+      "<p>Select words in the text, then choose light green or light blue. Tap a highlight to change its color or remove it.</p>";
+    els.forEach(function (el) { el.innerHTML = (el.closest(".guide-mobile") ? "<h3>Highlights</h3>" : "") + html; });
+  }
+  function hlReviewHTML() {
+    var head = '<section class="hl-review" aria-labelledby="hl-h"><h2 class="sub" id="hl-h">My highlights</h2>';
+    if (!HL.length) return head + '<p class="empty">No highlights yet. In any chapter, select words in the Bible text and choose light green or light blue.</p></section>';
+    function key(h) { var p = h.parts[0]; return (+(/-b(\d+)$/.exec(p.b) || [0, 0])[1]) * 100000 + p.s; }
+    var body = CH.map(function (c) {
+      var hs = hlFor(c.num).sort(function (a, b) { return key(a) - key(b); });
+      if (!hs.length) return "";
+      return '<section class="group"><h2>Esther ' + c.num + ' <a href="#est-' + c.num + '">Open chapter</a></h2><ul class="hl-list">' +
+        hs.map(function (h) {
+          var t = h.txt || ""; if (t.length > 260) t = t.slice(0, 250).replace(/\s+\S*$/, "") + " …";
+          return '<li><span class="sw ' + h.color + '" role="img" aria-label="' + COLOR_NAME[h.color] + '"></span><p class="hl-text">' + esc(t) + "</p>" +
+            '<p class="hl-acts"><button type="button" class="linkbtn" data-ch="' + c.num + '" data-target="' + h.parts[0].b + '">Show in Esther ' + c.num + "</button>" +
+            '<button type="button" class="linkbtn" data-hl-del="' + h.id + '">Remove</button></p></li>';
+        }).join("") + "</ul></section>";
+    }).join("");
+    return head + '<div class="toolbar"><span class="note">' + plural(HL.length, "highlight") + ", saved on this device.</span>" +
+      '<button class="btn ghost" type="button" data-hl-clear="all">Clear all highlights</button></div>' + body + "</section>";
+  }
+  function maybeHlTip() {
+    if (prefs.hlTip || HL.length) return;
+    setTimeout(function () {
+      if (!currentChapter || prefs.hlTip || HL.length) return;
+      prefs.hlTip = true; writeJSON(PREF, prefs);
+      showToast("Tip: select words in the text to highlight them.", "Got it", function () {}, 9000);
+    }, 1800);
+  }
+
+  // the floating highlight bar
+  var hlbar = document.createElement("div");
+  hlbar.className = "hlbar"; hlbar.setAttribute("role", "toolbar"); hlbar.setAttribute("aria-label", "Highlight"); hlbar.hidden = true;
+  document.body.appendChild(hlbar);
+  var hlMode = null, pressing = false, selTimer = null;
+  function hideBar() { hlMode = null; hlbar.hidden = true; }
+  function barRect() {
+    if (!hlMode) return null;
+    if (hlMode.kind === "new") {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return hlMode.rect || null;
+      return sel.getRangeAt(0).getBoundingClientRect();
+    }
+    return hlMode.el && hlMode.el.isConnected ? hlMode.el.getBoundingClientRect() : null;
+  }
+  function placeBar() {
+    var r = barRect();
+    if (!r || r.bottom < 56 || r.top > window.innerHeight) { hlbar.hidden = true; return; }
+    hlbar.hidden = false;
+    var bw = hlbar.offsetWidth, bh = hlbar.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - bw / 2, vw - bw - 8));
+    var top = r.bottom + 12;
+    if (top + bh > window.innerHeight - 10) top = Math.max(62, r.top - bh - 12);
+    hlbar.style.left = Math.round(left) + "px"; hlbar.style.top = Math.round(top) + "px";
+  }
+  function showBar() {
+    var b = '<button type="button" data-hl-color="green"><span class="sw green"></span>Green</button>' +
+            '<button type="button" data-hl-color="blue"><span class="sw blue"></span>Blue</button>';
+    if (hlMode.kind === "edit") {
+      var h = findHL(hlMode.id); if (!h) { hideBar(); return; }
+      b = b.replace('data-hl-color="' + h.color + '"', 'data-hl-color="' + h.color + '" aria-pressed="true"') +
+        '<span class="sep"></span><button type="button" data-hl-remove>Remove highlight</button>';
+    } else if (overlapsAny(hlMode.parts)) {
+      b += '<span class="sep"></span><button type="button" data-hl-erase>Clear</button>';
+    }
+    b = b.replace('data-hl-color="green"', 'data-hl-color="green" aria-label="Highlight in light green"')
+         .replace('data-hl-color="blue"', 'data-hl-color="blue" aria-label="Highlight in light blue"');
+    hlbar.innerHTML = b;
+    placeBar();
+  }
+  function checkSelection() {
+    var parts = selectionParts();
+    if (!parts) { if (hlMode && hlMode.kind === "new") hideBar(); return; }
+    var sel = window.getSelection();
+    hlMode = { kind: "new", parts: parts, rect: sel.getRangeAt(0).getBoundingClientRect() };
+    showBar();
+  }
+  document.addEventListener("selectionchange", function () {
+    if (pressing) return;
+    clearTimeout(selTimer);
+    selTimer = setTimeout(checkSelection, 220);
+  });
+  hlbar.addEventListener("pointerdown", function (e) { pressing = true; if (e.pointerType === "mouse") e.preventDefault(); });
+  hlbar.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  document.addEventListener("pointerup", function () { setTimeout(function () { pressing = false; }, 400); }, true);
+  document.addEventListener("pointercancel", function () { pressing = false; }, true);
+  hlbar.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    pressing = false;
+    if (!b || !hlMode) return;
+    var mode = hlMode, c = b.getAttribute("data-hl-color");
+    if (c) {
+      if (mode.kind === "new") { addHL(mode.parts, c); try { window.getSelection().removeAllRanges(); } catch (x) {} }
+      else { var h = findHL(mode.id); if (h) { h.color = c; saveHL(); applyHL(); } }
+      hideBar();
+    } else if (b.hasAttribute("data-hl-remove")) {
+      var g = findHL(mode.id); hideBar();
+      if (g) removeHL([g], "Highlight removed.");
+    } else if (b.hasAttribute("data-hl-erase")) {
+      var before = JSON.stringify(HL);
+      cutOut(mode.parts); saveHL(); applyHL();
+      try { window.getSelection().removeAllRanges(); } catch (x) {}
+      hideBar();
+      showToast("Highlight cleared from the selected words.", "Undo", function () { HL = JSON.parse(before); saveHL(); refreshView(); }, 7000);
+    }
+  });
+  // tap a highlight to change or remove it; clear buttons in the guide and on My responses
+  main.addEventListener("click", function (e) {
+    var m = e.target.closest && e.target.closest("mark.hl");
+    if (m) {
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      hlMode = { kind: "edit", id: m.getAttribute("data-hl"), el: m };
+      showBar();
+      return;
+    }
+    var clr = e.target.closest && e.target.closest("[data-hl-clear]");
+    if (clr) {
+      var scope = clr.getAttribute("data-hl-clear");
+      var list = scope === "chapter" ? hlFor(currentChapter) : HL.slice();
+      removeHL(list, plural(list.length, "highlight") + " cleared" + (scope === "chapter" ? " from Esther " + currentChapter : "") + ".");
+      return;
+    }
+    var del = e.target.closest && e.target.closest("[data-hl-del]");
+    if (del) { var h = findHL(del.getAttribute("data-hl-del")); if (h) removeHL([h], "Highlight removed."); }
+  });
+  document.addEventListener("click", function (e) {
+    if (hlbar.hidden || !hlMode) return;
+    if (hlbar.contains(e.target) || (e.target.closest && e.target.closest("mark.hl"))) return;
+    var sel = window.getSelection();
+    if (hlMode.kind === "edit" || !sel || sel.isCollapsed) hideBar();
+  });
+  var barRAF = 0;
+  window.addEventListener("scroll", function () {
+    if (!hlMode) return;
+    if (barRAF) return;
+    barRAF = requestAnimationFrame(function () { barRAF = 0; if (hlMode) placeBar(); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { if (hlMode) placeBar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hlMode) hideBar(); });
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function showToast(text, label, onClick, ms) {
+    var t = document.getElementById("toast");
+    clearTimeout(toastTimer);
+    document.getElementById("toast-text").textContent = text;
+    var b = document.getElementById("toast-btn");
+    b.textContent = label; b.onclick = function () { clearTimeout(toastTimer); t.hidden = true; onClick(); };
+    t.hidden = false;
+    if (ms) toastTimer = setTimeout(function () { t.hidden = true; }, ms);
+  }
+
+  /* ---------- offline app (service worker) ---------- */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !IN_FRAME) {
+    var hadController = !!navigator.serviceWorker.controller, updating = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && updating) location.reload();
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        function offer(worker) {
+          showToast("A new version of Visual Esther is ready.", "Update", function () { updating = true; worker.postMessage("skipWaiting"); });
+        }
+        if (reg.waiting && hadController) offer(reg.waiting);
+        reg.addEventListener("updatefound", function () {
+          var nw = reg.installing; if (!nw) return;
+          nw.addEventListener("statechange", function () {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) offer(nw);
+          });
+        });
+      }).catch(function () {});
+      if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
+    });
+  }
+
+  // home-screen card, continue button (delegated, since views re-render)
+  main.addEventListener("click", function (e) {
+    if (e.target.closest("#install-dismiss")) {
+      prefs.hideInstall = true; writeJSON(PREF, prefs);
+      var c = document.getElementById("install-card"); if (c) c.remove();
+    }
+    if (e.target.closest("#continue-btn")) resume = true;
+  });
+
+  // keyboard: [ and ] for previous/next chapter when not typing
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("textarea, input")) return;
+    var m = /^#est-(\d+)$/.exec(location.hash);
+    if (!m) return;
+    var n = +m[1];
+    if (e.key === "]" && n < CH.length) location.hash = "#est-" + (n + 1);
+    if (e.key === "[" && n > 1) location.hash = "#est-" + (n - 1);
+  });
+
+  route();
+})();
+</script>
+<script>/* brand-fit */(function () { var b = document.querySelector(".brand"); if (!b) return;
+  function fit() { b.classList.remove("fit1", "fit2", "fit3"); b.parentNode.classList.remove("tight"); if (b.scrollWidth > b.clientWidth + 1) { b.classList.add("fit1"); if (b.scrollWidth > b.clientWidth + 1) { b.classList.add("fit2"); if (b.scrollWidth > b.clientWidth + 1) { b.parentNode.classList.add("tight"); if (b.scrollWidth > b.clientWidth + 1) b.classList.add("fit3"); } } } }
+  fit(); addEventListener("resize", fit); addEventListener("hashchange", function () { setTimeout(fit, 0); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  var bb = document.getElementById("back-btn"); if (bb && window.MutationObserver) new MutationObserver(fit).observe(bb, { attributes: true, attributeFilter: ["hidden"] });
+})();</script>
+</body>
+</html>
